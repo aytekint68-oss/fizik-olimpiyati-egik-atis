@@ -1215,13 +1215,13 @@
         hint: 'İlk sekme menzili $x_1 = \\frac{2 v_{0x} v_{0y}}{g}$ değerini hesaplayın ve sonsuz geometrik seri toplamı $X_{\\text{toplam}} = \\frac{x_1}{1 - e}$ bağıntısını uygulayın.',
         solution: `<p>Başlangıç hız bileşenleri: $v_{0x} = 25 \\times 0.6 = 15\\,\\text{m/s}$ ve $v_{0y} = 25 \\times 0.8 = 20\\,\\text{m/s}$.</p><p>İlk sekmenin uçuş süresi ve yatay menzili:</p>$$t_1 = \\frac{2 v_{0y}}{g} = \\frac{2 \\times 20}{10} = 4\\,\\text{s}, \\qquad x_1 = v_{0x} t_1 = 15 \\times 4 = 60\\,\\text{m}$$<p>Her sekmede yatay menzil $e = 0.6$ oranında azaldığından toplam yatay yol:</p>$$X_{\\text{toplam}} = \\frac{x_1}{1 - e} = \\frac{60}{1 - 0.6} = \\mathbf{150\\,\\text{m}}$$`
       },
-      {
+     {
         id: 5, badge: 'TÜBİTAK 2. Aşama', difficulty: 'İleri', diffColor: 'rose',
         title: 'Eğik Düzlemde Maksimum Menzil ve Hız Vektörleri Ortogonalliği', mode: 'inclined',
         preset: { v0: 36, theta: 60, beta: 30, g: 10 },
-        question: 'Eğim açısı $\\beta = 30^\\circ$ olan eğik düzlemden yukarı doğru maksimum menzile ulaşacak açıyla ($\\theta_{\\text{opt}}$) $v_0 = 36\\,\\text{m/s}$ hızla fırlatılan bir parçacığın ($g = 10\\,\\text{m/s}^2$), eğik düzleme çarptığı andaki hız büyüklüğü $v_{\\text{son}}$ kaç $\\text{m/s}$\'dir?',
-        hint: 'Maksimum menzil koşulunda ($\\theta_{\\text{opt}} = 45^\\circ + \\beta/2$) ilk hız vektörü $\\vec{v}_0$ ile son hız vektörü $\\vec{v}_{\\text{son}}$ birbirine diktir ($\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$).',
-        solution: `<p>Maksimum menzil için optimal atış açısı: $\\theta_{\\text{opt}} = 45^\\circ + \\frac{30^\\circ}{2} = 60^\\circ$.</p><p>Olimpiyat teoremine göre maksimum menzil anında $\\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$ olduğundan, son hız vektörü yatayla aşağı doğru $\\phi = 90^\\circ - 60^\\circ = 30^\\circ$ açı yapar.</p>$$v_{\\text{son}} \\cos 30^\\circ = v_0 \\cos 60^\\circ \\implies v_{\\text{son}} = v_0 \\tan 30^\\circ = \\frac{36}{\\sqrt{3}} = \\mathbf{12\\sqrt{3}\\,\\text{m/s}} \\approx \\mathbf{20.78\\,\\text{m/s}}$$`
+        question: String.raw`Eğim açısı $\beta = 30^\circ$ olan eğik düzlemden yukarı doğru maksimum menzile ulaşacak açıyla ($\theta_{\text{opt}}$) $v_0 = 36\,\text{m/s}$ hızla fırlatılan bir parçacığın ($g = 10\,\text{m/s}^2$), eğik düzleme çarptığı andaki hız büyüklüğü $v_{\text{son}}$ kaç $\text{m/s}$'dir?`,
+        hint: String.raw`Maksimum menzil koşulunda ($\theta_{\text{opt}} = 45^\circ + \beta/2$) ilk hız vektörü $\vec{v}_0$ ile son hız vektörü $\vec{v}_{\text{son}}$ birbirine diktir ($\vec{v}_0 \perp \vec{v}_{\text{son}}$).`,
+        solution: String.raw`<p>Maksimum menzil için optimal atış açısı: $\theta_{\text{opt}} = 45^\circ + \frac{30^\circ}{2} = 60^\circ$.</p><p>Olimpiyat teoremine göre maksimum menzil anında $\vec{v}_0 \perp \vec{v}_{\text{son}}$ olduğundan, son hız vektörü yatayla aşağı doğru $\phi = 90^\circ - 60^\circ = 30^\circ$ açı yapar.</p>$$v_{\text{son}} \cos 30^\circ = v_0 \cos 60^\circ \implies v_{\text{son}} = v_0 \tan 30^\circ = \frac{36}{\sqrt{3}} = \mathbf{12\sqrt{3}\,\text{m/s}} \approx \mathbf{20.78\,\text{m/s}}$$`
       },
       {
         id: 6, badge: 'IPhO Teorik', difficulty: 'İleri', diffColor: 'rose',
