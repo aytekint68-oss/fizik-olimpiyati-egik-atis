@@ -67,18 +67,34 @@
     input[type="range"] {
       accent-color: #38bdf8;
     }
+
+    /* Bölge Bazlı KaTeX Matematik Ölçeklendirmesi */
     .katex {
-      font-size: 1.03em;
+      font-size: 1.12em;
     }
     .katex-display {
-      margin: 0.65rem 0;
+      margin: 0.85rem 0;
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 0.35rem 0;
+      padding: 0.45rem 0;
     }
-    /* Soru çözüm kutusundaki formüller için daha rahat okunabilir boyut */
-    #prob-sol-box .katex {
-      font-size: 1.12em;
+    .katex-display > .katex {
+      font-size: 1.22em;
+    }
+
+    /* Yan Paneller (Kontrol ve Telemetri Kartları): Kompakt alanla uyumlu maksimum ölçek */
+    aside .katex {
+      font-size: 1.08em;
+    }
+
+    /* Analitik Türetmeler & Soru Çözüm Atölyesi: Geniş okuma alanına uygun büyük ölçek */
+    #theory-content .katex,
+    #problem-container .katex {
+      font-size: 1.16em;
+    }
+    #theory-content .katex-display > .katex,
+    #problem-container .katex-display > .katex {
+      font-size: 1.26em;
     }
   </style>
 </head>
