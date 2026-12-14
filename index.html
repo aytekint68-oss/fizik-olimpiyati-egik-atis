@@ -96,6 +96,13 @@
     #problem-container .katex-display > .katex {
       font-size: 1.26em;
     }
+
+    /* Olimpiyat İpucu ve Çözüm Kutuları: En rahat okunabilirlik için ekstra belirgin formül ölçeği */
+    #prob-hint-box .katex,
+    #prob-sol-box .katex,
+    .olympiad-hint .katex {
+      font-size: 1.18em;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-lab-bg dark:text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 transition-colors duration-200">
@@ -1551,7 +1558,9 @@
         <h3 class="text-sm font-bold text-amber-400">3. Maksimum Menzil Koşulu</h3>
         <p>$R_{\\text{eğik}}$ ifadesinin maksimum olması için $\\sin(2\\theta - \\beta) = 1$ olmalıdır:</p>
         $$2\\theta_{\\text{opt}} - \\beta = \\frac{\\pi}{2} \\implies \\theta_{\\text{opt}} = \\frac{\\pi}{4} + \\frac{\\beta}{2}, \\qquad R_{\\max} = \\frac{v_0^2}{g(1 + \\sin\\beta)}$$
-        <p class="text-xs text-slate-400"><strong>Olimpiyat İpucu:</strong> Maksimum menzil anında ilk hız vektörü $\\vec{v}_0$ ile çarpma hızı vektörü $\\vec{v}_{\\text{son}}$ birbirine <strong>dik</strong>tir ($\\vec{v}_0 \\cdot \\vec{v}_{\\text{son}} = 0$).</p>
+        <div class="olympiad-hint p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">
+          <strong>Olimpiyat İpucu:</strong> Maksimum menzil anında ilk hız vektörü $\\vec{v}_0$ ile çarpma hızı vektörü $\\vec{v}_{\\text{son}}$ birbirine <strong>dik</strong>tir ($\\vec{v}_0 \\cdot \\vec{v}_{\\text{son}} = 0$).
+        </div>
       `,
       envelope: `
         <h3 class="text-sm font-bold text-rose-400">1. Yörünge Denkleminin Parametrik Dönüşümü</h3>
@@ -1728,7 +1737,7 @@
             </button>
           </div>
 
-          <div id="prob-hint-box" class="hidden p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <div id="prob-hint-box" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 leading-relaxed">
             <strong>Olimpiyat İpucu:</strong> ${prob.hint}
           </div>
 
