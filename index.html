@@ -283,14 +283,14 @@
                 <label for="param-e" class="font-medium text-slate-600 dark:text-slate-300">Çarpışma Katsayısı ($e$)</label>
                 <span id="val-e" class="font-mono font-semibold text-emerald-400">0.75</span>
               </div>
-              <input id="param-e" type="range" min="0.0" max="0.98" step="0.01" value="0.75" class="w-full cursor-pointer" />
+              <input id="param-e" type="range" min="0.0" max="1.00" step="0.01" value="0.75" class="w-full cursor-pointer" />
             </div>
             <div>
               <div class="flex justify-between mb-1">
                 <label for="param-bounce-beta" class="font-medium text-slate-600 dark:text-slate-300">Zemin Eğim Açısı ($\beta$)</label>
                 <span id="val-bounce-beta" class="font-mono font-semibold text-amber-400">0.0°</span>
               </div>
-              <input id="param-bounce-beta" type="range" min="-25" max="25" step="0.5" value="0" class="w-full cursor-pointer" />
+              <input id="param-bounce-beta" type="range" min="-35" max="35" step="0.5" value="0" class="w-full cursor-pointer" />
             </div>
           </div>
 
@@ -503,12 +503,12 @@
             </div>
             <div>
               <h2 class="text-base font-bold">TÜBİTAK &amp; IPhO Soru Çözüm Atölyesi</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Problemi analitik çözün veya simülasyona yükleyerek doğrulayın</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">8 Olimpiyat Problemi — Analitik çözün veya simülasyona yükleyin</p>
             </div>
           </div>
 
-          <!-- Problem Seçici Butonlar -->
-          <div id="problem-selector" class="flex items-center gap-1">
+          <!-- Problem Seçici Butonlar (Çoklu satır uyumlu) -->
+          <div id="problem-selector" class="flex flex-wrap items-center gap-1.5">
             <!-- JS ile oluşturulur -->
           </div>
         </div>
@@ -1605,9 +1605,11 @@
       {
         id: 1,
         badge: 'TÜBİTAK 1. Aşama',
+        difficulty: 'Orta',
+        diffColor: 'sky',
         title: 'Eğik Düzlemde Dik Çarpma ve Maksimum Menzil',
         mode: 'inclined',
-        preset: { v0: 40, theta: 60, beta: 30, g: 10 },
+        preset: { v0: 40, theta: 70.9, beta: 30, g: 10 },
         question:
           'Eğim açısı $\\beta = 30^\\circ$ olan bir eğik düzlemin tabanından $v_0 = 40\\,\\text{m/s}$ ilk hızla yukarı doğru eğik atılan bir cisim, eğik düzleme <strong>dik</strong> olarak çarpmaktadır ($g = 10\\,\\text{m/s}^2$). Buna göre cismin yatayla yaptığı atış açısı $\\theta$ kaç derecedir ve eğik düzlem boyunca aldığı yol kaç metredir?',
         hint:
@@ -1623,6 +1625,8 @@
       {
         id: 2,
         badge: 'IPhO Klasik',
+        difficulty: 'Orta-İleri',
+        diffColor: 'amber',
         title: 'Güvenlik Parabolü ve Yörünge Kesişimi',
         mode: 'envelope',
         preset: { v0: 30, theta: 45, targetX: 60, targetY: 20, g: 10 },
@@ -1641,6 +1645,8 @@
       {
         id: 3,
         badge: 'TÜBİTAK 2. Aşama',
+        difficulty: 'Orta',
+        diffColor: 'sky',
         title: 'Eğrilik Yarıçapı ve Normal İvme Oranı',
         mode: 'inclined',
         preset: { v0: 50, theta: 60, beta: 0, g: 10 },
@@ -1659,7 +1665,9 @@
       },
       {
         id: 4,
-        badge: 'Sayısal & Analitik',
+        badge: 'TÜBİTAK 1. Aşama',
+        difficulty: 'Orta',
+        diffColor: 'sky',
         title: 'Esnek Olmayan Sekme ve Sonsuz Yol',
         mode: 'bounce',
         preset: { v0: 25, theta: 53.13, restitution: 0.6, bounceBeta: 0, g: 10 },
@@ -1673,6 +1681,87 @@
           $$t_1 = \\frac{2 v_{0y}}{g} = \\frac{2 \\times 20}{10} = 4\\,\\text{s}, \\qquad x_1 = v_{0x} t_1 = 15 \\times 4 = 60\\,\\text{m}$$
           <p>Her sekmede yatay menzil $e = 0.6$ oranında azaldığından toplam yatay yol:</p>
           $$X_{\\text{toplam}} = \\frac{x_1}{1 - e} = \\frac{60}{1 - 0.6} = \\mathbf{150\\,\\text{m}}$$
+        `
+      },
+      {
+        id: 5,
+        badge: 'TÜBİTAK 2. Aşama',
+        difficulty: 'İleri',
+        diffColor: 'rose',
+        title: 'Eğik Düzlemde Maksimum Menzil ve Hız Vektörleri Ortogonalliği',
+        mode: 'inclined',
+        preset: { v0: 36, theta: 60, beta: 30, g: 10 },
+        question:
+          'Eğim açısı $\\beta = 30^\\circ$ olan eğik düzlemden yukarı doğru maksimum menzile ulaşacak açıyla ($\\theta_{\\text{opt}}$) $v_0 = 36\\,\\text{m/s}$ hızla fırlatılan bir parçacığın ($g = 10\\,\\text{m/s}^2$), eğik düzleme çarptığı andaki hız büyüklüğü $v_{\\text{son}}$ kaç $\\text{m/s}$\'dir?',
+        hint:
+          'Maksimum menzil koşulunda ($\\theta_{\\text{opt}} = 45^\\circ + \\beta/2$) ilk hız vektörü $\\vec{v}_0$ ile son hız vektörü $\\vec{v}_{\\text{son}}$ birbirine diktir ($\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$). Ayrıca yatay hız bileşeni hareket boyunca korunur: $v_{\\text{son}} \\cos\\phi = v_0 \\cos\\theta_{\\text{opt}}$.',
+        solution: `
+          <p>Maksimum menzil için optimal atış açısı: $\\theta_{\\text{opt}} = 45^\\circ + \\frac{30^\\circ}{2} = 60^\\circ$.</p>
+          <p>Olimpiyat teoremine göre maksimum menzil anında $\\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$ olduğundan, son hız vektörü yatayla aşağı doğru $\\phi = 90^\\circ - 60^\\circ = 30^\\circ$ açı yapar.</p>
+          <p>Yatay doğrultuda ivme sıfır olduğundan yatay hız bileşeni korunur:</p>
+          $$v_{\\text{son}} \\cos 30^\\circ = v_0 \\cos 60^\\circ \\implies v_{\\text{son}} = v_0 \\tan 30^\\circ = \\frac{36}{\\sqrt{3}} = \\mathbf{12\\sqrt{3}\\,\\text{m/s}} \\approx \\mathbf{20.78\\,\\text{m/s}}$$
+        `
+      },
+      {
+        id: 6,
+        badge: 'IPhO Teorik',
+        difficulty: 'İleri',
+        diffColor: 'rose',
+        title: 'Yüksek Bir Duvarın Üzerinden Minimum Hızla Atlama',
+        mode: 'envelope',
+        preset: { v0: 25, theta: 58.28, targetX: 40, targetY: 11.25, g: 10 },
+        question:
+          'Yatay düzlemde orijinden $x_T = 40\\,\\text{m}$ uzaklıkta ve yüksekliği $y_T = 11.25\\,\\text{m}$ olan ince bir duvarın üzerinden bir topu geçirebilmek için gereken <strong>minimum</strong> ilk hız $v_{0,\\min}$ kaç $\\text{m/s}$\'dir ($g = 10\\,\\text{m/s}^2$)?',
+        hint:
+          'Duvarın tepe noktası $(x_T, y_T)$, minimum $v_0$ hızı için tam olarak <strong>Güvenlik Parabolü</strong> üzerinde yer almalıdır: $y_T = \\frac{v_{0,\\min}^2}{2g} - \\frac{g x_T^2}{2 v_{0,\\min}^2}$.',
+        solution: `
+          <p>Minimum hız sınırında $(x_T, y_T)$ noktası zarf eğrisinin üzerinde bulunur:</p>
+          $$y_T = \\frac{v_0^2}{2g} - \\frac{g x_T^2}{2 v_0^2} \\implies \\left(\\frac{v_0^2}{g}\\right)^2 - 2 y_T \\left(\\frac{v_0^2}{g}\\right) - x_T^2 = 0$$
+          <p>$R_0 = v_0^2 / g$ için pozitif kök çözülürse:</p>
+          $$\\frac{v_{0,\\min}^2}{g} = y_T + \\sqrt{x_T^2 + y_T^2}$$
+          <p>Verilen değerler yerine konursa ($\\sqrt{40^2 + 11.25^2} = \\sqrt{1600 + 126.5625} = 41.55\\,\\text{m}$):</p>
+          $$v_{0,\\min} = \\sqrt{10 \\times (11.25 + 41.55)} = \\sqrt{528} \\approx \\mathbf{22.98\\,\\text{m/s}}$$
+        `
+      },
+      {
+        id: 7,
+        badge: 'EuPhO Analitik',
+        difficulty: 'Çok İleri',
+        diffColor: 'violet',
+        title: 'Doğrusal Hava Direncinde Asimptotik Yatay Limit',
+        mode: 'drag',
+        preset: { v0: 40, theta: 60, mass: 2.0, b: 1.0, c: 0.001, g: 10 },
+        question:
+          'Kütlesi $m = 2\\,\\text{kg}$ olan bir cisim, doğrusal hava direnci $\\vec{F}_d = -b\\vec{v}$ ($b = 1\\,\\text{kg/s}$) etkisinde $v_0 = 40\\,\\text{m/s}$ hız ve $\\theta = 60^\\circ$ açıyla fırlatılıyor. Çok yüksek bir uçurumun kenarından atıldığı varsayılırsa ($t \\to \\infty$), cismin yatayda alabileceği <strong>asimptotik maksimum mesafe</strong> $x_\\infty$ kaç metredir?',
+        hint:
+          'Yatay hareket denklemi $m \\frac{dv_x}{dt} = -b v_x$ integrali alındığında $v_x(t) = v_{0x} e^{-(b/m)t}$ bulunur. Konum için $x(t) = \\int_0^t v_x(\\tau)\\,d\\tau$ integralinde $t \\to \\infty$ limitini alın.',
+        solution: `
+          <p>Yatay eksende Newton'un ikinci yasası:</p>
+          $$m \\frac{dv_x}{dt} = -b v_x \\implies v_x(t) = (v_0 \\cos\\theta) e^{-(b/m)t}$$
+          <p>Zamanla yatay yer değiştirme integralinden asimptotik sınır:</p>
+          $$x(t) = \\int_0^t v_0 \\cos\\theta \\, e^{-(b/m)\\tau}\\,d\\tau = \\frac{m v_0 \\cos\\theta}{b} \\left(1 - e^{-(b/m)t}\\right)$$
+          <p>$t \\to \\infty$ limitinde cisim tamamen düşey terminal hıza ulaşır ve yatay ilerleme durur:</p>
+          $$x_\\infty = \\frac{m v_0 \\cos\\theta}{b} = \\frac{2 \\times 40 \\times \\cos 60^\\circ}{1} = \\mathbf{40\\,\\text{m}}$$
+        `
+      },
+      {
+        id: 8,
+        badge: 'IPhO Seçme',
+        difficulty: 'Çok İleri',
+        diffColor: 'violet',
+        title: 'Eğik Düzlemde Tam Esnek Sekmeler ve Ardışık Menzil Oranı',
+        mode: 'bounce',
+        preset: { v0: 20, theta: 60, restitution: 1.0, bounceBeta: 30, g: 10 },
+        question:
+          'Eğim açısı $\\beta = 30^\\circ$ olan sürtünmesiz bir eğik düzlemin tepe noktasından, düzleme <strong>dik</strong> olarak ($\\theta = 90^\\circ - \\beta = 60^\\circ$) $v_0 = 20\\,\\text{m/s}$ hızla fırlatılan bir top düzlemle tam esnek ($e = 1$) çarpışmalar yaparak aşağı doğru sekmektedir. Topun 1. sekme mesafesi $x\'_1$ ile 3. sekme mesafesi $x\'_3$ arasındaki oran $x\'_3 / x\'_1$ kaçtır?',
+        hint:
+          'Döndürülmüş eksenlerde ($x\', y\'$) ilk atış düzleme dik olduğundan $v_{0x\'} = 0$ ve uçuş süresi her sekmede aynıdır ($T = \\frac{2 v_0}{g \\cos\\beta}$). $n$. sekme başında düzleme paralel hız $v_{x\',n} = (n - 1) g \\sin\\beta \\cdot T$ olur.',
+        solution: `
+          <p>Tam esnek çarpışmada ($e = 1$) düzleme dik hız bileşeni her sekmede korunur ($v_{y\'} = v_0$), bu nedenle her sekmenin uçuş süresi eşittir: $T = \\frac{2 v_0}{g \\cos\\beta}$.</p>
+          <p>$n$. sekmenin başlangıcında düzleme paralel hız $v_{x\',n} = (n-1)(g \\sin\\beta) T$ olduğundan, $n$. sekmede alınan eğik düzlem mesafesi:</p>
+          $$x'_n = v_{x',n} T + \\frac{1}{2}(g \\sin\\beta) T^2 = \\left[(n - 1) + \\frac{1}{2}\\right] g \\sin\\beta \\, T^2 = (2n - 1) \\left(\\frac{1}{2} g \\sin\\beta \\, T^2\\right)$$
+          <p>Bu ifade ünlü Galileo tek sayılar kuralını verir ($x'_1 : x'_2 : x'_3 = 1 : 3 : 5$). Dolayısıyla:</p>
+          $$\\frac{x'_3}{x'_1} = 2(3) - 1 = \\mathbf{5}$$
         `
       }
     ];
@@ -1712,14 +1801,26 @@
         });
       });
 
+      const diffStyles = {
+        sky: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+        amber: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        rose: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        violet: 'bg-violet-500/15 text-violet-400 border-violet-500/30'
+      };
+
       const prob = OLYMPIAD_PROBLEMS[state.activeProblemIdx];
       const container = document.getElementById('problem-container');
       container.innerHTML = `
         <div class="p-4 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200 dark:border-lab-border space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
-              ${prob.badge}
-            </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                ${prob.badge}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${diffStyles[prob.diffColor] || diffStyles.sky}">
+                Zorluk: ${prob.difficulty}
+              </span>
+            </div>
             <button id="btn-load-problem-sim" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
               <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
               <span>Parametreleri Simülasyona Yükle</span>
