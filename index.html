@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Olimpiyat Fizik Laboratuvarı — İleri Eğik Atış Simülasyonu</title>
+  <title>Olimpiyat Fizik Laboratuvarı — İleri Eğik Atış & 2. Aşama Denemeler</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d16'/%3E%3Cpath d='M10 50 Q 32 8 54 50' stroke='%2338bdf8' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='29' r='5' fill='%23f59e0b'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
@@ -49,59 +49,27 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    /* Özel Kaydırma Çubuğu ve İnce Dokunuşlar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.3);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.5);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(56, 189, 248, 0.7);
-    }
-    input[type="range"] {
-      accent-color: #38bdf8;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.7); }
+    input[type="range"] { accent-color: #38bdf8; }
 
     /* Bölge Bazlı KaTeX Matematik Ölçeklendirmesi */
-    .katex {
-      font-size: 1.12em;
-    }
-    .katex-display {
-      margin: 0.85rem 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 0.45rem 0;
-    }
-    .katex-display > .katex {
-      font-size: 1.22em;
-    }
+    .katex { font-size: 1.12em; }
+    .katex-display { margin: 0.85rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.45rem 0; }
+    .katex-display > .katex { font-size: 1.22em; }
+    aside .katex { font-size: 1.08em; }
+    #theory-content .katex, #problem-container .katex, #exam-questions-list .katex { font-size: 1.16em; }
+    #theory-content .katex-display > .katex, #problem-container .katex-display > .katex, #exam-questions-list .katex-display > .katex { font-size: 1.26em; }
+    #prob-hint-box .katex, #prob-sol-box .katex, .olympiad-hint .katex, .exam-sol-box .katex { font-size: 1.18em; }
 
-    /* Yan Paneller (Kontrol ve Telemetri Kartları): Kompakt alanla uyumlu maksimum ölçek */
-    aside .katex {
-      font-size: 1.08em;
-    }
-
-    /* Analitik Türetmeler & Soru Çözüm Atölyesi: Geniş okuma alanına uygun büyük ölçek */
-    #theory-content .katex,
-    #problem-container .katex {
-      font-size: 1.16em;
-    }
-    #theory-content .katex-display > .katex,
-    #problem-container .katex-display > .katex {
-      font-size: 1.26em;
-    }
-
-    /* Olimpiyat İpucu ve Çözüm Kutuları: En rahat okunabilirlik için ekstra belirgin formül ölçeği */
-    #prob-hint-box .katex,
-    #prob-sol-box .katex,
-    .olympiad-hint .katex {
-      font-size: 1.18em;
+    /* Sınav Teknik Diyagram Kutusu */
+    .exam-diagram svg {
+      width: 100%;
+      height: auto;
+      max-height: 210px;
+      display: block;
     }
   </style>
 </head>
@@ -121,11 +89,11 @@
               TÜBİTAK / IPhO Seviyesi
             </span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">İleri Eğik Atış Mekaniği, RK4 Sayısal Analiz ve Analitik Çözüm Atölyesi</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">İleri Eğik Atış Mekaniği, RK4 Sayısal Analiz ve 2. Aşama Deneme Sınavları</p>
         </div>
       </div>
 
-      <!-- Mod Seçici Sekmeler (Masaüstü & Mobil Uyumlu) -->
+      <!-- Mod Seçici Sekmeler (Simülasyon Görünümünde Aktif) -->
       <nav id="mode-tabs" class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200 dark:border-lab-border">
         <button data-mode="inclined" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-sky-500 text-white shadow-sm">
           <i data-lucide="trending-up" class="w-4 h-4"></i>
@@ -145,8 +113,16 @@
         </button>
       </nav>
 
-      <!-- Sağ Araçlar: Tema Değiştirici -->
+      <!-- Sağ Araçlar: 2. Aşama Denemeler Sayfası Butonu & Tema Değiştirici -->
       <div class="flex items-center gap-2">
+        <button id="open-exams-btn" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-amber-500/20 transition-all">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>2. Aşama Denemeler (5 Test)</span>
+        </button>
+        <button id="back-to-sim-btn" class="hidden px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-sky-500/20 transition-all">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Simülasyon Laboratuvarına Dön</span>
+        </button>
         <button id="theme-toggle" title="Temayı Değiştir" class="p-2.5 rounded-xl border border-slate-200 dark:border-lab-border bg-slate-100 dark:bg-lab-card text-slate-700 dark:text-slate-200 hover:border-sky-500/50 transition-colors">
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
           <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
@@ -155,13 +131,12 @@
     </div>
   </header>
 
-  <!-- Ana Çalışma Alanı -->
-  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 space-y-5">
-
-    <!-- Üst Grid: Kontrol Paneli + Simülasyon Kanvası + Canlı Telemetri -->
+  <!-- ======================================================================== -->
+  <!-- SAYFA 1: ANA SİMÜLASYON LABORATUVARI                                     -->
+  <!-- ======================================================================== -->
+  <main id="simulation-view" class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 space-y-5">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-      <!-- SOL PANEL: Parametreler ve Görünüm Ayarları (3 Sütun) -->
+      <!-- SOL PANEL -->
       <aside class="lg:col-span-3 space-y-4 bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-lab-border pb-2.5">
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
@@ -171,9 +146,7 @@
           <button id="reset-params-btn" class="text-xs text-sky-600 dark:text-sky-400 hover:underline font-medium">Sıfırla</button>
         </div>
 
-        <!-- Ortak Parametreler -->
         <div class="space-y-3.5 text-xs">
-          <!-- İlk Hız v0 -->
           <div>
             <div class="flex justify-between mb-1">
               <label for="param-v0" class="font-medium text-slate-600 dark:text-slate-300">İlk Hız ($v_0$)</label>
@@ -182,7 +155,6 @@
             <input id="param-v0" type="range" min="5" max="80" step="0.5" value="30" class="w-full cursor-pointer" />
           </div>
 
-          <!-- Atış Açısı theta -->
           <div id="ctrl-theta">
             <div class="flex justify-between mb-1">
               <label for="param-theta" class="font-medium text-slate-600 dark:text-slate-300">Atış Açısı ($\theta$ - Yatay ile)</label>
@@ -191,7 +163,6 @@
             <input id="param-theta" type="range" min="-60" max="89" step="0.5" value="45" class="w-full cursor-pointer" />
           </div>
 
-          <!-- Yerçekimi İvmesi g -->
           <div>
             <div class="flex justify-between mb-1">
               <label for="param-g" class="font-medium text-slate-600 dark:text-slate-300">Yerçekimi İvmesi ($g$)</label>
@@ -200,7 +171,7 @@
             <input id="param-g" type="range" min="1.62" max="24.79" step="0.01" value="9.81" class="w-full cursor-pointer" />
           </div>
 
-          <!-- MOD 1 ÖZEL: Eğik Düzlem Açısı beta (Başlangıç 0°) -->
+          <!-- MOD 1 ÖZEL -->
           <div id="mode-controls-inclined" class="space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
             <div>
               <div class="flex justify-between mb-1">
@@ -210,19 +181,17 @@
               <input id="param-beta" type="range" min="-45" max="45" step="0.5" value="0" class="w-full cursor-pointer" />
               <p class="text-[11px] text-slate-400 mt-1">Pozitif: Yukarı eğim | Negatif: Aşağı eğim</p>
             </div>
-
             <button id="btn-set-optimal-inclined" class="w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-semibold transition-all flex items-center justify-center gap-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span>Optimal Açıya Ayarla ($\theta_{opt}$)</span>
             </button>
-
             <label class="flex items-center gap-2 cursor-pointer pt-1">
               <input id="chk-rotated-axes" type="checkbox" checked class="rounded border-slate-600 text-sky-500 focus:ring-sky-500" />
               <span class="text-slate-600 dark:text-slate-300">Döndürülmüş Eksenleri ($x', y'$) Göster</span>
             </label>
           </div>
 
-          <!-- MOD 2 ÖZEL: Güvenlik Parabolü & Hedef Koordinatları -->
+          <!-- MOD 2 ÖZEL -->
           <div id="mode-controls-envelope" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
             <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-[11px] text-slate-600 dark:text-slate-300">
               <strong>İpucu:</strong> Kanvas üzerinde herhangi bir noktaya tıklayarak hedef koordinatını ($x_T, y_T$) doğrudan seçebilirsiniz.
@@ -247,7 +216,7 @@
             </label>
           </div>
 
-          <!-- MOD 3 ÖZEL: Hava Direnci (RK4) -->
+          <!-- MOD 3 ÖZEL -->
           <div id="mode-controls-drag" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
             <div>
               <div class="flex justify-between mb-1">
@@ -276,7 +245,7 @@
             </button>
           </div>
 
-          <!-- MOD 4 ÖZEL: Sekme ve Çarpışma Katsayısı -->
+          <!-- MOD 4 ÖZEL -->
           <div id="mode-controls-bounce" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
             <div>
               <div class="flex justify-between mb-1">
@@ -294,7 +263,6 @@
             </div>
           </div>
 
-          <!-- Görselleştirme Katmanları -->
           <div class="pt-3 border-t border-slate-200 dark:border-lab-border space-y-2">
             <p class="font-semibold text-[11px] uppercase tracking-wider text-slate-400">Vektör &amp; İz Katmanları</p>
             <label class="flex items-center gap-2 cursor-pointer">
@@ -317,11 +285,9 @@
         </div>
       </aside>
 
-      <!-- ORTA PANEL: İnteraktif Fizik Kanvası & Oynatma Kontrolleri (6 Sütun) -->
+      <!-- ORTA PANEL -->
       <section class="lg:col-span-6 space-y-3">
-        <!-- Kanvas Kapsayıcı -->
         <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-lab-border bg-slate-950 shadow-xl">
-          <!-- Üst Bilgi Şeridi (Kanvas İçi HUD) -->
           <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
             <div id="canvas-mode-badge" class="px-3 py-1 rounded-lg bg-slate-900/85 backdrop-blur-md border border-slate-700/80 text-xs font-semibold text-sky-400">
               Mod 1: Eğik Düzlem Üzerinde Eğik Atış
@@ -333,12 +299,10 @@
             </div>
           </div>
 
-          <!-- Responsive HTML5 Canvas -->
           <div id="canvas-wrapper" class="w-full h-[380px] sm:h-[460px] lg:h-[500px] cursor-crosshair">
             <canvas id="sim-canvas" class="block w-full h-full"></canvas>
           </div>
 
-          <!-- Alt Lejant -->
           <div id="canvas-legend" class="px-3 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
             <div class="flex flex-wrap items-center gap-3">
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Ana Yörünge</span>
@@ -350,7 +314,6 @@
           </div>
         </div>
 
-        <!-- Oynatma ve Zaman Kontrol Barı -->
         <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
           <div class="flex items-center gap-1.5">
             <button id="btn-play-pause" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm shadow-sky-500/20">
@@ -366,12 +329,10 @@
             </button>
           </div>
 
-          <!-- Zaman Kaydırıcısı (Scrubber) -->
           <div class="flex-1 min-w-[140px] flex items-center gap-2">
             <input id="time-scrubber" type="range" min="0" max="1000" value="0" class="w-full cursor-pointer" />
           </div>
 
-          <!-- Simülasyon Hızı -->
           <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-lab-border text-xs">
             <button data-speed="0.25" class="speed-btn px-2 py-1 rounded-lg font-mono text-slate-600 dark:text-slate-400 hover:text-sky-400">0.25x</button>
             <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg font-mono text-slate-600 dark:text-slate-400 hover:text-sky-400">0.5x</button>
@@ -380,9 +341,8 @@
         </div>
       </section>
 
-      <!-- SAĞ PANEL: Canlı Telemetri, Eğrilik Yarıçapı ve Enerji Analizi (3 Sütun) -->
+      <!-- SAĞ PANEL -->
       <aside class="lg:col-span-3 space-y-4">
-        <!-- Anlık Kinematik & Dinamik Veriler -->
         <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-4 shadow-sm space-y-3">
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2 border-b border-slate-200 dark:border-lab-border pb-2">
             <i data-lucide="gauge" class="w-4 h-4 text-emerald-400"></i>
@@ -415,13 +375,9 @@
             </div>
           </div>
 
-          <!-- Moda Özel Analitik Özeti -->
-          <div id="mode-summary-box" class="p-3 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200 dark:border-lab-border text-xs space-y-1.5">
-            <!-- Dinamik JS ile doldurulur -->
-          </div>
+          <div id="mode-summary-box" class="p-3 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200 dark:border-lab-border text-xs space-y-1.5"></div>
         </div>
 
-        <!-- Canlı Enerji Dağılımı Barları -->
         <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between border-b border-slate-200 dark:border-lab-border pb-2">
             <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
@@ -432,7 +388,6 @@
           </div>
 
           <div class="space-y-2.5 text-xs">
-            <!-- Kinetik Enerji -->
             <div>
               <div class="flex justify-between mb-1">
                 <span class="text-slate-600 dark:text-slate-300 font-medium">Kinetik Enerji ($K / m$)</span>
@@ -443,7 +398,6 @@
               </div>
             </div>
 
-            <!-- Potansiyel Enerji -->
             <div>
               <div class="flex justify-between mb-1">
                 <span class="text-slate-600 dark:text-slate-300 font-medium">Potansiyel Enerji ($U / m$)</span>
@@ -454,7 +408,6 @@
               </div>
             </div>
 
-            <!-- Kaybedilen / Sönümlenen Enerji -->
             <div>
               <div class="flex justify-between mb-1">
                 <span class="text-slate-600 dark:text-slate-300 font-medium">Isı / Çarpışma Kaybı ($\Delta E_{kayıp} / m$)</span>
@@ -469,10 +422,8 @@
       </aside>
     </div>
 
-    <!-- ALT BÖLÜM: Teorik Türetmeler ve Olimpiyat Problem Atölyesi -->
+    <!-- ALT BÖLÜM: Teorik Türetmeler ve Eğik Atış Soru Atölyesi -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 pt-2">
-
-      <!-- SOL: Analitik Fizik Türetmeleri (6 Sütun) -->
       <div class="xl:col-span-6 bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-lab-border pb-3">
           <div class="flex items-center gap-2">
@@ -489,12 +440,9 @@
           </span>
         </div>
 
-        <div id="theory-content" class="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 space-y-3 leading-relaxed">
-          <!-- Seçilen moda göre KaTeX ile render edilen derin teorik içerik -->
-        </div>
+        <div id="theory-content" class="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 space-y-3 leading-relaxed"></div>
       </div>
 
-      <!-- SAĞ: TÜBİTAK & IPhO Problem Çözüm Atölyesi (6 Sütun) -->
       <div class="xl:col-span-6 bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-lab-border pb-3">
           <div class="flex items-center gap-2">
@@ -502,83 +450,111 @@
               <i data-lucide="trophy" class="w-5 h-5"></i>
             </div>
             <div>
-              <h2 class="text-base font-bold">TÜBİTAK &amp; IPhO Soru Çözüm Atölyesi</h2>
+              <h2 class="text-base font-bold">TÜBİTAK &amp; IPhO Eğik Atış Atölyesi</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">8 Olimpiyat Problemi — Analitik çözün veya simülasyona yükleyin</p>
             </div>
           </div>
 
-          <!-- Problem Seçici Butonlar (Çoklu satır uyumlu) -->
-          <div id="problem-selector" class="flex flex-wrap items-center gap-1.5">
-            <!-- JS ile oluşturulur -->
-          </div>
+          <div id="problem-selector" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
-        <!-- Aktif Problem İçeriği -->
-        <div id="problem-container" class="space-y-4">
-          <!-- JS ile doldurulur -->
-        </div>
+        <div id="problem-container" class="space-y-4"></div>
       </div>
-
     </section>
   </main>
+
+  <!-- ======================================================================== -->
+  <!-- SAYFA 2: TÜBİTAK 2. AŞAMA DENEME SINAVLARI (AYRI TAM EKRAN MODÜL)        -->
+  <!-- ======================================================================== -->
+  <section id="exams-view" class="hidden max-w-[1400px] mx-auto px-3 sm:px-6 py-6 space-y-6">
+    <!-- Sınav Üst Başlık ve Geri Sayım Paneli -->
+    <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
+            TÜBİTAK BIDEB 2202 — İKİNCİ AŞAMA FORMATI
+          </span>
+          <span class="text-xs text-slate-400">Teknik Çizimli &amp; Çok Basamaklı Sınav Kitapçığı</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Ulusal Fizik Olimpiyatı — 2. Aşama Deneme Sınavları</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          Gerçek sınav kitapçığı düzeninde hazırlanmış şekilli açık uçlu problemler. Önce kâğıt-kalemle türetin, ardından şıkların çözümlerini inceleyin.
+        </p>
+      </div>
+
+      <!-- 240 Dakikalık Sınav Kronometresi -->
+      <div class="flex items-center gap-3 bg-slate-100 dark:bg-lab-card border border-slate-200 dark:border-lab-border px-4 py-3 rounded-xl">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Sınav Süresi (240 dk)</div>
+          <div id="exam-timer-display" class="font-mono text-xl font-bold text-sky-400">04:00:00</div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <button id="exam-timer-toggle" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold">Başlat</button>
+          <button id="exam-timer-reset" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">Sıfırla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deneme Sınavı Seçim Kartları (5 Deneme) -->
+    <div id="exam-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+    <!-- Seçili Deneme Sınavı Bilgilendirme & Toplu Kontrol -->
+    <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div id="exam-meta-info" class="space-y-0.5"></div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-all-solutions" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 border border-emerald-500/30 text-xs font-bold transition-all">
+          Tüm Çözümleri Aç / Kapat
+        </button>
+      </div>
+    </div>
+
+    <!-- Seçili Deneme Sınavı Soruları Listesi -->
+    <div id="exam-questions-list" class="space-y-5"></div>
+  </section>
 
   <script>
     /**
      * ============================================================================
-     * OLİMPİYAT FİZİK LABORATUVARI — İLERİ EĞİK ATIŞ FİZİK MOTORU & UI KONTROLCÜSÜ
+     * OLİMPİYAT FİZİK LABORATUVARI — EĞİK ATIŞ MOTORU & ŞEKİLLİ 2. AŞAMA DENEMELERİ
      * ============================================================================
      */
 
-    // --------------------------------------------------------------------------
-    // 1. UYGULAMA DURUMU (STATE)
-    // --------------------------------------------------------------------------
     const state = {
-      mode: 'inclined', // 'inclined' | 'envelope' | 'drag' | 'bounce'
-      // Temel Fizik Parametreleri
-      v0: 30.0,         // İlk hız (m/s)
-      theta: 45.0,      // Yatay ile atış açısı (derece)
-      g: 9.81,          // Yerçekimi ivmesi (m/s^2)
-      // Mod 1: Eğik Düzlem (Varsayılan 0.0°)
-      beta: 0.0,        // Eğik düzlem eğim açısı (derece)
+      mode: 'inclined',
+      v0: 30.0,
+      theta: 45.0,
+      g: 9.81,
+      beta: 0.0,
       showRotatedAxes: true,
-      // Mod 2: Güvenlik Parabolü
-      targetX: 50.0,    // Hedef x koordinatı (m)
-      targetY: 15.0,    // Hedef y koordinatı (m)
+      targetX: 50.0,
+      targetY: 15.0,
       showFamilyCurves: true,
-      // Mod 3: Hava Direnci (RK4)
-      mass: 1.0,        // Kütle (kg)
-      b: 0.25,          // Doğrusal direnç katsayısı (kg/s)
-      c: 0.015,         // Karesel direnç katsayısı (kg/m)
-      // Mod 4: Sekme ve Çarpışma Katsayısı
-      restitution: 0.75,// Çarpışma katsayısı e in [0, 1]
-      bounceBeta: 0.0,  // Sekme zemini eğim açısı (derece)
-
-      // Görselleştirme Katmanları
+      mass: 1.0,
+      b: 0.25,
+      c: 0.015,
+      restitution: 0.75,
+      bounceBeta: 0.0,
       showVelVec: true,
       showAccVec: true,
       showOsculating: false,
       showStrobe: true,
-
-      // Animasyon & Zaman Kontrolü
       t: 0,
       tMax: 5.0,
       playing: true,
       speed: 1.0,
       lastFrameTime: null,
-
-      // Kamera / Görünüm Dönüşümü (Pan & Zoom)
       zoom: 1.0,
       panX: 0,
       panY: 0,
       isDragging: false,
       dragStartX: 0,
       dragStartY: 0,
-
-      // Önceden hesaplanmış yörünge verileri
       simData: null,
-
-      // Aktif Olimpiyat Sorusu İndeksi
-      activeProblemIdx: 0
+      activeProblemIdx: 0,
+      activeExamIdx: 0,
+      examSecondsLeft: 4 * 3600,
+      examTimerRunning: false,
+      examTimerInterval: null
     };
 
     const DEG2RAD = Math.PI / 180;
@@ -587,27 +563,24 @@
     // --------------------------------------------------------------------------
     // 2. ANALİTİK VE SAYISAL (RK4) FİZİK MOTORU
     // --------------------------------------------------------------------------
-
     function interpolateTrajectory(points, t) {
       if (!points || points.length === 0) return null;
       if (t <= points[0].t) return points[0];
       if (t >= points[points.length - 1].t) return points[points.length - 1];
 
-      let low = 0;
-      let high = points.length - 1;
+      let low = 0, high = points.length - 1;
       while (high - low > 1) {
         const mid = (low + high) >> 1;
         if (points[mid].t <= t) low = mid;
         else high = mid;
       }
 
-      const p1 = points[low];
-      const p2 = points[high];
+      const p1 = points[low], p2 = points[high];
       const span = p2.t - p1.t;
       const alpha = span > 1e-9 ? (t - p1.t) / span : 0;
 
       return {
-        t: t,
+        t,
         x: p1.x + (p2.x - p1.x) * alpha,
         y: p1.y + (p2.y - p1.y) * alpha,
         vx: p1.vx + (p2.vx - p1.vx) * alpha,
@@ -620,98 +593,63 @@
 
     function computeInclinedPlane() {
       const { v0, theta, beta, g } = state;
-      const th = theta * DEG2RAD;
-      const bt = beta * DEG2RAD;
+      const th = theta * DEG2RAD, bt = beta * DEG2RAD;
       const relAngle = th - bt;
-
-      const cosB = Math.cos(bt);
-      const sinB = Math.sin(bt);
-
-      const v0xPrime = v0 * Math.cos(relAngle);
-      const v0yPrime = v0 * Math.sin(relAngle);
-      const gxPrime = -g * sinB;
-      const gyPrime = -g * cosB;
+      const cosB = Math.cos(bt), sinB = Math.sin(bt);
+      const v0xPrime = v0 * Math.cos(relAngle), v0yPrime = v0 * Math.sin(relAngle);
+      const gxPrime = -g * sinB, gyPrime = -g * cosB;
 
       let T = v0yPrime > 0 ? (2 * v0yPrime) / (g * cosB) : 0;
       if (T <= 0.01) T = 0.01;
 
       const rangeIncline = v0xPrime * T + 0.5 * gxPrime * T * T;
-      const hitX = rangeIncline * cosB;
-      const hitY = rangeIncline * sinB;
-
+      const hitX = rangeIncline * cosB, hitY = rangeIncline * sinB;
       const hMaxPrime = v0yPrime > 0 ? (v0yPrime * v0yPrime) / (2 * g * cosB) : 0;
-
       const optimalThetaDeg = 45 + beta / 2;
       const maxRangePossible = (v0 * v0) / (g * (1 + sinB));
 
-      const vxHit = v0 * Math.cos(th);
-      const vyHit = v0 * Math.sin(th) - g * T;
+      const vxHit = v0 * Math.cos(th), vyHit = v0 * Math.sin(th) - g * T;
       const impactAngleHoriz = Math.atan2(vyHit, vxHit) * RAD2DEG;
       const impactAnglePlane = impactAngleHoriz - beta;
 
-      const steps = 300;
-      const points = [];
+      const steps = 300, points = [];
       for (let i = 0; i <= steps; i++) {
         const t = (T * i) / steps;
-        const x = v0 * Math.cos(th) * t;
-        const y = v0 * Math.sin(th) * t - 0.5 * g * t * t;
-        const vx = v0 * Math.cos(th);
-        const vy = v0 * Math.sin(th) - g * t;
-        points.push({ t, x, y, vx, vy, ax: 0, ay: -g, loss: 0 });
+        points.push({
+          t,
+          x: v0 * Math.cos(th) * t,
+          y: v0 * Math.sin(th) * t - 0.5 * g * t * t,
+          vx: v0 * Math.cos(th),
+          vy: v0 * Math.sin(th) - g * t,
+          ax: 0, ay: -g, loss: 0
+        });
       }
 
       return {
-        points,
-        tMax: T,
-        metrics: {
-          T,
-          rangeIncline,
-          hitX,
-          hitY,
-          hMaxPrime,
-          optimalThetaDeg,
-          maxRangePossible,
-          impactAngleHoriz,
-          impactAnglePlane
-        }
+        points, tMax: T,
+        metrics: { T, rangeIncline, hitX, hitY, hMaxPrime, optimalThetaDeg, maxRangePossible, impactAngleHoriz, impactAnglePlane }
       };
     }
 
     function computeEnvelope() {
       const { v0, theta, g, targetX, targetY } = state;
-
-      const yVertex = (v0 * v0) / (2 * g);
-      const xMaxEnv = (v0 * v0) / g;
+      const yVertex = (v0 * v0) / (2 * g), xMaxEnv = (v0 * v0) / g;
 
       const envPoints = [];
-      const envSteps = 200;
-      for (let i = 0; i <= envSteps; i++) {
-        const x = (xMaxEnv * 1.15 * i) / envSteps;
-        const y = yVertex - (g * x * x) / (2 * v0 * v0);
-        envPoints.push({ x, y });
+      for (let i = 0; i <= 200; i++) {
+        const x = (xMaxEnv * 1.15 * i) / 200;
+        envPoints.push({ x, y: yVertex - (g * x * x) / (2 * v0 * v0) });
       }
 
-      const A = (g * targetX * targetX) / (2 * v0 * v0);
-      const B = -targetX;
-      const C = targetY + A;
+      const A = (g * targetX * targetX) / (2 * v0 * v0), B = -targetX, C = targetY + A;
       const discriminant = B * B - 4 * A * C;
-
-      let targetAngles = [];
-      let targetTrajectories = [];
+      let targetAngles = [], targetTrajectories = [];
 
       if (targetX > 0.01 && discriminant >= 0) {
         const sqrtD = Math.sqrt(discriminant);
-        const u1 = (-B - sqrtD) / (2 * A);
-        const u2 = (-B + sqrtD) / (2 * A);
-
-        const ang1 = Math.atan(u1) * RAD2DEG;
-        const ang2 = Math.atan(u2) * RAD2DEG;
-
-        if (discriminant < 1e-5) {
-          targetAngles = [ang1];
-        } else {
-          targetAngles = [ang1, ang2];
-        }
+        const u1 = (-B - sqrtD) / (2 * A), u2 = (-B + sqrtD) / (2 * A);
+        const ang1 = Math.atan(u1) * RAD2DEG, ang2 = Math.atan(u2) * RAD2DEG;
+        targetAngles = discriminant < 1e-5 ? [ang1] : [ang1, ang2];
 
         targetAngles.forEach((angDeg) => {
           const rad = angDeg * DEG2RAD;
@@ -720,11 +658,7 @@
           const pts = [];
           for (let i = 0; i <= 150; i++) {
             const t = (Math.max(tEnd, 0.5) * i) / 150;
-            pts.push({
-              t,
-              x: v0 * Math.cos(rad) * t,
-              y: v0 * Math.sin(rad) * t - 0.5 * g * t * t
-            });
+            pts.push({ t, x: v0 * Math.cos(rad) * t, y: v0 * Math.sin(rad) * t - 0.5 * g * t * t });
           }
           targetTrajectories.push({ angle: angDeg, tHit, points: pts });
         });
@@ -742,117 +676,57 @@
           y: v0 * Math.sin(th) * t - 0.5 * g * t * t,
           vx: v0 * Math.cos(th),
           vy: v0 * Math.sin(th) - g * t,
-          ax: 0,
-          ay: -g,
-          loss: 0
+          ax: 0, ay: -g, loss: 0
         });
       }
 
       const family = [];
       for (let deg = 15; deg <= 85; deg += 10) {
-        const r = deg * DEG2RAD;
-        const tF = (2 * v0 * Math.sin(r)) / g;
-        const fPts = [];
+        const r = deg * DEG2RAD, tF = (2 * v0 * Math.sin(r)) / g, fPts = [];
         for (let i = 0; i <= 100; i++) {
           const t = (tF * i) / 100;
-          fPts.push({
-            x: v0 * Math.cos(r) * t,
-            y: v0 * Math.sin(r) * t - 0.5 * g * t * t
-          });
+          fPts.push({ x: v0 * Math.cos(r) * t, y: v0 * Math.sin(r) * t - 0.5 * g * t * t });
         }
         family.push({ deg, points: fPts });
       }
 
-      return {
-        points: mainPoints,
-        tMax: T,
-        envPoints,
-        targetAngles,
-        targetTrajectories,
-        family,
-        metrics: {
-          yVertex,
-          xMaxEnv,
-          discriminant,
-          targetAngles
-        }
-      };
+      return { points: mainPoints, tMax: T, envPoints, targetAngles, targetTrajectories, family, metrics: { yVertex, xMaxEnv, discriminant, targetAngles } };
     }
 
     function integrateRK4Drag(dragType) {
       const { v0, theta, g, mass, b, c } = state;
       const th = Math.max(1, theta) * DEG2RAD;
-      const dt = 0.005;
-      const maxSteps = 25000;
-
-      let x = 0;
-      let y = 0;
-      let vx = v0 * Math.cos(th);
-      let vy = v0 * Math.sin(th);
-      let t = 0;
-
+      const dt = 0.005, maxSteps = 25000;
+      let x = 0, y = 0, vx = v0 * Math.cos(th), vy = v0 * Math.sin(th), t = 0;
       const e0 = 0.5 * v0 * v0;
 
       const accel = (vx_, vy_) => {
         const speed = Math.hypot(vx_, vy_);
-        if (dragType === 'ideal') {
-          return { ax: 0, ay: -g };
-        } else if (dragType === 'linear') {
-          return {
-            ax: -(b / mass) * vx_,
-            ay: -g - (b / mass) * vy_
-          };
-        } else {
-          return {
-            ax: -(c / mass) * speed * vx_,
-            ay: -g - (c / mass) * speed * vy_
-          };
-        }
+        if (dragType === 'ideal') return { ax: 0, ay: -g };
+        if (dragType === 'linear') return { ax: -(b / mass) * vx_, ay: -g - (b / mass) * vy_ };
+        return { ax: -(c / mass) * speed * vx_, ay: -g - (c / mass) * speed * vy_ };
       };
 
       const points = [];
-      let yMax = 0;
-      let tPeak = 0;
+      let yMax = 0, tPeak = 0;
 
       for (let step = 0; step < maxSteps; step++) {
         const a0 = accel(vx, vy);
         const eCurr = 0.5 * (vx * vx + vy * vy) + g * y;
         const loss = Math.max(0, e0 - eCurr);
 
-        if (step % 3 === 0) {
-          points.push({ t, x, y, vx, vy, ax: a0.ax, ay: a0.ay, loss });
-        }
+        if (step % 3 === 0) points.push({ t, x, y, vx, vy, ax: a0.ax, ay: a0.ay, loss });
+        if (y > yMax) { yMax = y; tPeak = t; }
 
-        if (y > yMax) {
-          yMax = y;
-          tPeak = t;
-        }
-
-        const k1x = vx;
-        const k1y = vy;
-        const k1vx = a0.ax;
-        const k1vy = a0.ay;
-
+        const k1x = vx, k1y = vy, k1vx = a0.ax, k1vy = a0.ay;
         const a2 = accel(vx + 0.5 * dt * k1vx, vy + 0.5 * dt * k1vy);
-        const k2x = vx + 0.5 * dt * k1vx;
-        const k2y = vy + 0.5 * dt * k1vy;
-        const k2vx = a2.ax;
-        const k2vy = a2.ay;
-
+        const k2x = vx + 0.5 * dt * k1vx, k2y = vy + 0.5 * dt * k1vy, k2vx = a2.ax, k2vy = a2.ay;
         const a3 = accel(vx + 0.5 * dt * k2vx, vy + 0.5 * dt * k2vy);
-        const k3x = vx + 0.5 * dt * k2vx;
-        const k3y = vy + 0.5 * dt * k2vy;
-        const k3vx = a3.ax;
-        const k3vy = a3.ay;
-
+        const k3x = vx + 0.5 * dt * k2vx, k3y = vy + 0.5 * dt * k2vy, k3vx = a3.ax, k3vy = a3.ay;
         const a4 = accel(vx + dt * k3vx, vy + dt * k3vy);
-        const k4x = vx + dt * k3vx;
-        const k4y = vy + dt * k3vy;
-        const k4vx = a4.ax;
-        const k4vy = a4.ay;
+        const k4x = vx + dt * k3vx, k4y = vy + dt * k3vy, k4vx = a4.ax, k4vy = a4.ay;
 
         const prevX = x, prevY = y, prevVx = vx, prevVy = vy, prevT = t;
-
         x += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
         y += (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
         vx += (dt / 6) * (k1vx + 2 * k2vx + 2 * k3vx + k4vx);
@@ -861,83 +735,44 @@
 
         if (t > 0.02 && y <= 0) {
           const frac = prevY / (prevY - y);
-          const hitT = prevT + frac * dt;
-          const hitX = prevX + frac * (x - prevX);
-          const hitVx = prevVx + frac * (vx - prevVx);
-          const hitVy = prevVy + frac * (vy - prevVy);
+          const hitT = prevT + frac * dt, hitX = prevX + frac * (x - prevX);
+          const hitVx = prevVx + frac * (vx - prevVx), hitVy = prevVy + frac * (vy - prevVy);
           const aHit = accel(hitVx, hitVy);
-          const lossHit = Math.max(0, e0 - 0.5 * (hitVx * hitVx + hitVy * hitVy));
-          points.push({ t: hitT, x: hitX, y: 0, vx: hitVx, vy: hitVy, ax: aHit.ax, ay: aHit.ay, loss: lossHit });
+          points.push({ t: hitT, x: hitX, y: 0, vx: hitVx, vy: hitVy, ax: aHit.ax, ay: aHit.ay, loss: Math.max(0, e0 - 0.5 * (hitVx * hitVx + hitVy * hitVy)) });
           break;
         }
       }
 
       const last = points[points.length - 1];
-      const impactAngle = Math.atan2(-last.vy, last.vx) * RAD2DEG;
-
-      return {
-        points,
-        range: last.x,
-        tFlight: last.t,
-        yMax,
-        tPeak,
-        tDescent: last.t - tPeak,
-        impactAngle
-      };
+      return { points, range: last.x, tFlight: last.t, yMax, tPeak, tDescent: last.t - tPeak, impactAngle: Math.atan2(-last.vy, last.vx) * RAD2DEG };
     }
 
     function computeDragMode() {
-      const ideal = integrateRK4Drag('ideal');
-      const linear = integrateRK4Drag('linear');
-      const quadratic = integrateRK4Drag('quadratic');
-
-      const vTermLinear = (state.mass * state.g) / state.b;
-      const vTermQuad = Math.sqrt((state.mass * state.g) / state.c);
-
+      const ideal = integrateRK4Drag('ideal'), linear = integrateRK4Drag('linear'), quadratic = integrateRK4Drag('quadratic');
       return {
         points: quadratic.points,
         tMax: Math.max(ideal.tFlight, linear.tFlight, quadratic.tFlight),
-        ideal,
-        linear,
-        quadratic,
+        ideal, linear, quadratic,
         metrics: {
-          vTermLinear,
-          vTermQuad,
-          idealRange: ideal.range,
-          linearRange: linear.range,
-          quadRange: quadratic.range,
-          quadImpactAngle: quadratic.impactAngle,
-          quadTPeak: quadratic.tPeak,
-          quadTDescent: quadratic.tDescent
+          vTermLinear: (state.mass * state.g) / state.b,
+          vTermQuad: Math.sqrt((state.mass * state.g) / state.c),
+          idealRange: ideal.range, linearRange: linear.range, quadRange: quadratic.range,
+          quadImpactAngle: quadratic.impactAngle, quadTPeak: quadratic.tPeak, quadTDescent: quadratic.tDescent
         }
       };
     }
 
     function computeBounceMode() {
       const { v0, theta, g, restitution, bounceBeta } = state;
-      const bt = bounceBeta * DEG2RAD;
-      const th = Math.max(bounceBeta + 2, theta) * DEG2RAD;
-
-      const cosB = Math.cos(bt);
-      const sinB = Math.sin(bt);
-
-      const axPrime = -g * sinB;
-      const ayPrime = -g * cosB;
-
-      let vxPrime = v0 * Math.cos(th - bt);
-      let vyPrime = v0 * Math.sin(th - bt);
-      let xPrime = 0;
-      let yPrime = 0;
-
-      const e0 = 0.5 * v0 * v0;
-      const points = [];
+      const bt = bounceBeta * DEG2RAD, th = Math.max(bounceBeta + 2, theta) * DEG2RAD;
+      const cosB = Math.cos(bt), sinB = Math.sin(bt);
+      const axPrime = -g * sinB, ayPrime = -g * cosB;
+      let vxPrime = v0 * Math.cos(th - bt), vyPrime = v0 * Math.sin(th - bt), xPrime = 0;
+      const e0 = 0.5 * v0 * v0, points = [], bounceMetrics = [];
       let totalTime = 0;
-      const maxBounces = 12;
-      const bounceMetrics = [];
 
-      for (let bIdx = 0; bIdx < maxBounces; bIdx++) {
+      for (let bIdx = 0; bIdx < 12; bIdx++) {
         if (vyPrime <= 0.08) break;
-
         const tBounce = (2 * vyPrime) / (g * cosB);
         const steps = Math.max(25, Math.min(80, Math.round(tBounce * 40)));
 
@@ -945,85 +780,43 @@
           const tau = (tBounce * i) / steps;
           const xp = xPrime + vxPrime * tau + 0.5 * axPrime * tau * tau;
           const yp = Math.max(0, vyPrime * tau + 0.5 * ayPrime * tau * tau);
-
-          const vxp = vxPrime + axPrime * tau;
-          const vyp = vyPrime + ayPrime * tau;
-
-          const x = xp * cosB - yp * sinB;
-          const y = xp * sinB + yp * cosB;
-          const vx = vxp * cosB - vyp * sinB;
-          const vy = vxp * sinB + vyp * cosB;
-
-          const eCurr = 0.5 * (vx * vx + vy * vy) + g * y;
-          const loss = Math.max(0, e0 - eCurr);
-
-          points.push({
-            t: totalTime + tau,
-            x,
-            y,
-            vx,
-            vy,
-            ax: 0,
-            ay: -g,
-            loss
-          });
+          const vxp = vxPrime + axPrime * tau, vyp = vyPrime + ayPrime * tau;
+          const x = xp * cosB - yp * sinB, y = xp * sinB + yp * cosB;
+          const vx = vxp * cosB - vyp * sinB, vy = vxp * sinB + vyp * cosB;
+          points.push({ t: totalTime + tau, x, y, vx, vy, ax: 0, ay: -g, loss: Math.max(0, e0 - (0.5 * (vx * vx + vy * vy) + g * y)) });
         }
 
         const dxPrime = vxPrime * tBounce + 0.5 * axPrime * tBounce * tBounce;
-        bounceMetrics.push({
-          index: bIdx + 1,
-          tBounce,
-          dxPrime
-        });
-
+        bounceMetrics.push({ index: bIdx + 1, tBounce, dxPrime });
         xPrime += dxPrime;
-        vxPrime = vxPrime + axPrime * tBounce;
-        vyPrime = restitution * vyPrime;
+        vxPrime += axPrime * tBounce;
+        vyPrime *= restitution;
         totalTime += tBounce;
       }
 
-      if (points.length === 0) {
-        points.push({ t: 0, x: 0, y: 0, vx: v0 * Math.cos(th), vy: v0 * Math.sin(th), ax: 0, ay: -g, loss: 0 });
-      }
-
-      const v0x = v0 * Math.cos(th);
-      const v0y = v0 * Math.sin(th);
-      const t1 = (2 * v0y) / g;
-      const x1 = v0x * t1;
-      const theoreticalTotalTime = restitution < 0.999 ? t1 / (1 - restitution) : Infinity;
-      const theoreticalTotalDist = restitution < 0.999 ? x1 / (1 - restitution) : Infinity;
+      if (points.length === 0) points.push({ t: 0, x: 0, y: 0, vx: v0 * Math.cos(th), vy: v0 * Math.sin(th), ax: 0, ay: -g, loss: 0 });
+      const v0x = v0 * Math.cos(th), v0y = v0 * Math.sin(th);
+      const t1 = (2 * v0y) / g, x1 = v0x * t1;
 
       return {
-        points,
-        tMax: Math.max(0.2, totalTime),
-        bounceMetrics,
+        points, tMax: Math.max(0.2, totalTime), bounceMetrics,
         metrics: {
-          t1,
-          x1,
-          theoreticalTotalTime,
-          theoreticalTotalDist,
-          simulatedDist: xPrime,
-          simulatedTime: totalTime,
-          bounceCount: bounceMetrics.length
+          t1, x1,
+          theoreticalTotalTime: restitution < 0.999 ? t1 / (1 - restitution) : Infinity,
+          theoreticalTotalDist: restitution < 0.999 ? x1 / (1 - restitution) : Infinity,
+          simulatedDist: xPrime, simulatedTime: totalTime, bounceCount: bounceMetrics.length
         }
       };
     }
 
     function recalculateSimulation(resetTime = false) {
-      if (state.mode === 'inclined') {
-        state.simData = computeInclinedPlane();
-      } else if (state.mode === 'envelope') {
-        state.simData = computeEnvelope();
-      } else if (state.mode === 'drag') {
-        state.simData = computeDragMode();
-      } else if (state.mode === 'bounce') {
-        state.simData = computeBounceMode();
-      }
+      if (state.mode === 'inclined') state.simData = computeInclinedPlane();
+      else if (state.mode === 'envelope') state.simData = computeEnvelope();
+      else if (state.mode === 'drag') state.simData = computeDragMode();
+      else if (state.mode === 'bounce') state.simData = computeBounceMode();
 
       state.tMax = state.simData.tMax;
-      if (resetTime || state.t > state.tMax) {
-        state.t = 0;
-      }
+      if (resetTime || state.t > state.tMax) state.t = 0;
       updateSummaryBox();
       updateTelemetryUI();
     }
@@ -1034,9 +827,7 @@
     const canvas = document.getElementById('sim-canvas');
     const ctx = canvas.getContext('2d');
     const canvasWrapper = document.getElementById('canvas-wrapper');
-
-    let canvasWidth = 800;
-    let canvasHeight = 480;
+    let canvasWidth = 800, canvasHeight = 480;
 
     function resizeCanvas() {
       const rect = canvasWrapper.getBoundingClientRect();
@@ -1047,22 +838,13 @@
       canvas.height = canvasHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-
     window.addEventListener('resize', resizeCanvas);
 
     function getWorldTransform() {
-      let maxX = 80;
-      let maxY = 45;
-      let minY = -5;
-
+      let maxX = 80, maxY = 45, minY = -5;
       if (state.simData && state.simData.points) {
-        state.simData.points.forEach((p) => {
-          if (p.x > maxX) maxX = p.x;
-          if (p.y > maxY) maxY = p.y;
-          if (p.y < minY) minY = p.y;
-        });
+        state.simData.points.forEach((p) => { if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; if (p.y < minY) minY = p.y; });
       }
-
       if (state.mode === 'envelope' && state.simData) {
         maxX = Math.max(maxX, state.simData.metrics.xMaxEnv * 1.1, state.targetX * 1.15);
         maxY = Math.max(maxY, state.simData.metrics.yVertex * 1.15, state.targetY * 1.15);
@@ -1073,27 +855,16 @@
         maxX = Math.max(maxX, Math.min(state.simData.metrics.theoreticalTotalDist * 1.05, 350));
       }
 
-      const marginLeft = 56;
-      const marginRight = 32;
-      const marginTop = 48;
-      const marginBottom = 46;
-
+      const marginLeft = 56, marginRight = 32, marginTop = 48, marginBottom = 46;
       const usableW = Math.max(100, canvasWidth - marginLeft - marginRight);
       const usableH = Math.max(100, canvasHeight - marginTop - marginBottom);
-
-      const spanX = Math.max(20, maxX * 1.08);
-      const spanY = Math.max(15, (maxY - Math.min(0, minY)) * 1.15);
-
-      const baseScale = Math.min(usableW / spanX, usableH / spanY);
+      const baseScale = Math.min(usableW / Math.max(20, maxX * 1.08), usableH / Math.max(15, (maxY - Math.min(0, minY)) * 1.15));
       const scale = baseScale * state.zoom;
-
       const originX = marginLeft + state.panX;
       const originY = canvasHeight - marginBottom + Math.min(0, minY) * scale + state.panY;
 
       return {
-        scale,
-        originX,
-        originY,
+        scale, originX, originY,
         toScreenX: (wx) => originX + wx * scale,
         toScreenY: (wy) => originY - wy * scale,
         toWorldX: (sx) => (sx - originX) / scale,
@@ -1102,207 +873,99 @@
     }
 
     function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.2, label = '') {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const len = Math.hypot(dx, dy);
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
       if (len < 3) return;
-
-      const angle = Math.atan2(dy, dx);
-      const headLen = Math.min(10, len * 0.35);
-
+      const angle = Math.atan2(dy, dx), headLen = Math.min(10, len * 0.35);
       ctx.save();
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = lineWidth;
-      ctx.lineCap = 'round';
-
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lineWidth; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2);
       ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
       ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
-      ctx.closePath();
-      ctx.fill();
-
-      if (label) {
-        ctx.font = '600 11px Inter, sans-serif';
-        ctx.fillText(label, x2 + 6 * Math.cos(angle), y2 + 6 * Math.sin(angle));
-      }
+      ctx.closePath(); ctx.fill();
+      if (label) { ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(label, x2 + 6 * Math.cos(angle), y2 + 6 * Math.sin(angle)); }
       ctx.restore();
     }
 
     function renderCanvas() {
       const tf = getWorldTransform();
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
       const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
-      bgGrad.addColorStop(0, '#070b14');
-      bgGrad.addColorStop(1, '#0f172a');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      bgGrad.addColorStop(0, '#070b14'); bgGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
       const rawStep = 65 / tf.scale;
       const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
       const norm = rawStep / mag;
       const gridStep = norm < 1.5 ? mag : norm < 3.5 ? 2 * mag : norm < 7.5 ? 5 * mag : 10 * mag;
 
-      const worldLeft = tf.toWorldX(0);
-      const worldRight = tf.toWorldX(canvasWidth);
-      const worldBottom = tf.toWorldY(canvasHeight);
-      const worldTop = tf.toWorldY(0);
+      const worldLeft = tf.toWorldX(0), worldRight = tf.toWorldX(canvasWidth);
+      const worldBottom = tf.toWorldY(canvasHeight), worldTop = tf.toWorldY(0);
 
-      ctx.lineWidth = 1;
-      ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#64748b';
-
-      const startX = Math.floor(worldLeft / gridStep) * gridStep;
-      for (let gx = startX; gx <= worldRight; gx += gridStep) {
+      ctx.lineWidth = 1; ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+      for (let gx = Math.floor(worldLeft / gridStep) * gridStep; gx <= worldRight; gx += gridStep) {
         const sx = tf.toScreenX(gx);
         ctx.strokeStyle = Math.abs(gx) < 1e-6 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.35)';
-        ctx.beginPath();
-        ctx.moveTo(sx, 0);
-        ctx.lineTo(sx, canvasHeight);
-        ctx.stroke();
-
-        if (Math.abs(gx) > 1e-6) {
-          ctx.fillText(`${Number(gx.toFixed(1))}m`, sx + 3, Math.min(canvasHeight - 8, Math.max(14, tf.originY + 13)));
-        }
+        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, canvasHeight); ctx.stroke();
+        if (Math.abs(gx) > 1e-6) ctx.fillText(`${Number(gx.toFixed(1))}m`, sx + 3, Math.min(canvasHeight - 8, Math.max(14, tf.originY + 13)));
       }
-
-      const startY = Math.floor(worldBottom / gridStep) * gridStep;
-      for (let gy = startY; gy <= worldTop; gy += gridStep) {
+      for (let gy = Math.floor(worldBottom / gridStep) * gridStep; gy <= worldTop; gy += gridStep) {
         const sy = tf.toScreenY(gy);
         ctx.strokeStyle = Math.abs(gy) < 1e-6 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.35)';
-        ctx.beginPath();
-        ctx.moveTo(0, sy);
-        ctx.lineTo(canvasWidth, sy);
-        ctx.stroke();
-
-        if (Math.abs(gy) > 1e-6) {
-          ctx.fillText(`${Number(gy.toFixed(1))}m`, Math.max(6, tf.originX - 38), sy - 3);
-        }
+        ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(canvasWidth, sy); ctx.stroke();
+        if (Math.abs(gy) > 1e-6) ctx.fillText(`${Number(gy.toFixed(1))}m`, Math.max(6, tf.originX - 38), sy - 3);
       }
 
       if (state.mode === 'inclined') {
-        const bt = state.beta * DEG2RAD;
-        const x1 = -50;
-        const x2 = 500;
-        const y1 = x1 * Math.tan(bt);
-        const y2 = x2 * Math.tan(bt);
-
+        const bt = state.beta * DEG2RAD, x1 = -50, x2 = 500, y1 = x1 * Math.tan(bt), y2 = x2 * Math.tan(bt);
         ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(tf.toScreenX(x1), tf.toScreenY(y1));
-        ctx.lineTo(tf.toScreenX(x2), tf.toScreenY(y2));
-        ctx.lineTo(tf.toScreenX(x2), canvasHeight + 100);
-        ctx.lineTo(tf.toScreenX(x1), canvasHeight + 100);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
-        ctx.fill();
-
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(tf.toScreenX(x1), tf.toScreenY(y1));
-        ctx.lineTo(tf.toScreenX(x2), tf.toScreenY(y2));
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tf.toScreenX(x1), tf.toScreenY(y1)); ctx.lineTo(tf.toScreenX(x2), tf.toScreenY(y2));
+        ctx.lineTo(tf.toScreenX(x2), canvasHeight + 100); ctx.lineTo(tf.toScreenX(x1), canvasHeight + 100); ctx.closePath();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.08)'; ctx.fill();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(tf.toScreenX(x1), tf.toScreenY(y1)); ctx.lineTo(tf.toScreenX(x2), tf.toScreenY(y2)); ctx.stroke();
         ctx.restore();
 
         if (state.showRotatedAxes) {
-          const axisLen = 45;
-          const ox = tf.toScreenX(0);
-          const oy = tf.toScreenY(0);
-          const xPrimeEndX = tf.toScreenX(axisLen * Math.cos(bt));
-          const xPrimeEndY = tf.toScreenY(axisLen * Math.sin(bt));
-          const yPrimeEndX = tf.toScreenX(-axisLen * Math.sin(bt));
-          const yPrimeEndY = tf.toScreenY(axisLen * Math.cos(bt));
-
-          drawArrow(ctx, ox, oy, xPrimeEndX, xPrimeEndY, 'rgba(245, 158, 11, 0.7)', 1.5, "x'");
-          drawArrow(ctx, ox, oy, yPrimeEndX, yPrimeEndY, 'rgba(245, 158, 11, 0.7)', 1.5, "y'");
+          const axisLen = 45, ox = tf.toScreenX(0), oy = tf.toScreenY(0);
+          drawArrow(ctx, ox, oy, tf.toScreenX(axisLen * Math.cos(bt)), tf.toScreenY(axisLen * Math.sin(bt)), 'rgba(245, 158, 11, 0.7)', 1.5, "x'");
+          drawArrow(ctx, ox, oy, tf.toScreenX(-axisLen * Math.sin(bt)), tf.toScreenY(axisLen * Math.cos(bt)), 'rgba(245, 158, 11, 0.7)', 1.5, "y'");
         }
-
         if (state.simData) {
           const { hitX, hitY } = state.simData.metrics;
-          const hx = tf.toScreenX(hitX);
-          const hy = tf.toScreenY(hitY);
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath();
-          ctx.arc(hx, hy, 5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(tf.toScreenX(hitX), tf.toScreenY(hitY), 5, 0, Math.PI * 2); ctx.fill();
         }
       } else if (state.mode === 'envelope' && state.simData) {
         if (state.showFamilyCurves) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-          ctx.lineWidth = 1.2;
+          ctx.save(); ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)'; ctx.lineWidth = 1.2;
           state.simData.family.forEach((fam) => {
             ctx.beginPath();
-            fam.points.forEach((pt, idx) => {
-              const sx = tf.toScreenX(pt.x);
-              const sy = tf.toScreenY(pt.y);
-              if (idx === 0) ctx.moveTo(sx, sy);
-              else ctx.lineTo(sx, sy);
-            });
+            fam.points.forEach((pt, idx) => { const sx = tf.toScreenX(pt.x), sy = tf.toScreenY(pt.y); if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
             ctx.stroke();
           });
           ctx.restore();
         }
-
-        ctx.save();
-        ctx.strokeStyle = '#f43f5e';
-        ctx.lineWidth = 2.4;
-        ctx.setLineDash([7, 5]);
+        ctx.save(); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.4; ctx.setLineDash([7, 5]);
         ctx.beginPath();
-        state.simData.envPoints.forEach((pt, idx) => {
-          const sx = tf.toScreenX(pt.x);
-          const sy = tf.toScreenY(pt.y);
-          if (idx === 0) ctx.moveTo(sx, sy);
-          else ctx.lineTo(sx, sy);
-        });
-        ctx.stroke();
-        ctx.restore();
+        state.simData.envPoints.forEach((pt, idx) => { const sx = tf.toScreenX(pt.x), sy = tf.toScreenY(pt.y); if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
+        ctx.stroke(); ctx.restore();
 
         const trajColors = ['#10b981', '#a855f7'];
         state.simData.targetTrajectories.forEach((tr, idx) => {
-          ctx.save();
-          ctx.strokeStyle = trajColors[idx % 2];
-          ctx.lineWidth = 2.2;
+          ctx.save(); ctx.strokeStyle = trajColors[idx % 2]; ctx.lineWidth = 2.2;
           ctx.beginPath();
-          tr.points.forEach((pt, i) => {
-            const sx = tf.toScreenX(pt.x);
-            const sy = tf.toScreenY(pt.y);
-            if (i === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
-          });
-          ctx.stroke();
-          ctx.restore();
+          tr.points.forEach((pt, i) => { const sx = tf.toScreenX(pt.x), sy = tf.toScreenY(pt.y); if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
+          ctx.stroke(); ctx.restore();
         });
 
-        const tx = tf.toScreenX(state.targetX);
-        const ty = tf.toScreenY(state.targetY);
-        const reachable = state.simData.targetAngles.length > 0;
+        const tx = tf.toScreenX(state.targetX), ty = tf.toScreenY(state.targetY), reachable = state.simData.targetAngles.length > 0;
         ctx.save();
         ctx.strokeStyle = reachable ? '#10b981' : '#f43f5e';
         ctx.fillStyle = reachable ? 'rgba(16, 185, 129, 0.25)' : 'rgba(244, 63, 94, 0.25)';
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(tx, ty, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(tx - 14, ty);
-        ctx.lineTo(tx + 14, ty);
-        ctx.moveTo(tx, ty - 14);
-        ctx.lineTo(tx, ty + 14);
-        ctx.stroke();
-
-        ctx.fillStyle = reachable ? '#34d399' : '#fb7185';
-        ctx.font = '600 11px Inter, sans-serif';
+        ctx.beginPath(); ctx.arc(tx, ty, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tx - 14, ty); ctx.lineTo(tx + 14, ty); ctx.moveTo(tx, ty - 14); ctx.lineTo(tx, ty + 14); ctx.stroke();
+        ctx.fillStyle = reachable ? '#34d399' : '#fb7185'; ctx.font = '600 11px Inter, sans-serif';
         ctx.fillText(`Hedef (${state.targetX.toFixed(1)}, ${state.targetY.toFixed(1)})`, tx + 12, ty - 10);
         ctx.restore();
       } else if (state.mode === 'drag' && state.simData) {
@@ -1310,13 +973,8 @@
         drawTrajectoryPolyline(state.simData.linear.points, tf, '#f59e0b', 2.2, []);
       } else if (state.mode === 'bounce') {
         const bt = state.bounceBeta * DEG2RAD;
-        ctx.save();
-        ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(tf.toScreenX(-20), tf.toScreenY(-20 * Math.tan(bt)));
-        ctx.lineTo(tf.toScreenX(500), tf.toScreenY(500 * Math.tan(bt)));
-        ctx.stroke();
+        ctx.save(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(tf.toScreenX(-20), tf.toScreenY(-20 * Math.tan(bt))); ctx.lineTo(tf.toScreenX(500), tf.toScreenY(500 * Math.tan(bt))); ctx.stroke();
         ctx.restore();
       }
 
@@ -1325,99 +983,47 @@
         drawTrajectoryPolyline(state.simData.points, tf, mainColor, 2.8, []);
 
         if (state.showStrobe) {
-          const dtStrobe = 0.25;
-          ctx.save();
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
-          for (let ts = dtStrobe; ts <= state.t; ts += dtStrobe) {
+          ctx.save(); ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+          for (let ts = 0.25; ts <= state.t; ts += 0.25) {
             const sp = interpolateTrajectory(state.simData.points, ts);
-            if (sp) {
-              ctx.beginPath();
-              ctx.arc(tf.toScreenX(sp.x), tf.toScreenY(sp.y), 2.8, 0, Math.PI * 2);
-              ctx.fill();
-            }
+            if (sp) { ctx.beginPath(); ctx.arc(tf.toScreenX(sp.x), tf.toScreenY(sp.y), 2.8, 0, Math.PI * 2); ctx.fill(); }
           }
           ctx.restore();
         }
 
         const curr = interpolateTrajectory(state.simData.points, state.t);
         if (curr) {
-          const cx = tf.toScreenX(curr.x);
-          const cy = tf.toScreenY(curr.y);
-          const speed = Math.hypot(curr.vx, curr.vy);
-
-          let at = 0;
-          let an = 0;
-          let tx = 1, ty = 0;
-          let nx = 0, ny = -1;
-
+          const cx = tf.toScreenX(curr.x), cy = tf.toScreenY(curr.y), speed = Math.hypot(curr.vx, curr.vy);
+          let at = 0, an = 0, tx = 1, ty = 0, nx = 0, ny = -1;
           if (speed > 1e-5) {
-            tx = curr.vx / speed;
-            ty = curr.vy / speed;
+            tx = curr.vx / speed; ty = curr.vy / speed;
             at = curr.ax * tx + curr.ay * ty;
-            const anx = curr.ax - at * tx;
-            const any = curr.ay - at * ty;
+            const anx = curr.ax - at * tx, any = curr.ay - at * ty;
             an = Math.hypot(anx, any);
-            if (an > 1e-6) {
-              nx = anx / an;
-              ny = any / an;
-            }
+            if (an > 1e-6) { nx = anx / an; ny = any / an; }
           }
 
           if (state.showOsculating && an > 1e-4 && speed > 0.2) {
             const R = (speed * speed) / an;
-            const centerWorldX = curr.x + nx * R;
-            const centerWorldY = curr.y + ny * R;
-            const scx = tf.toScreenX(centerWorldX);
-            const scy = tf.toScreenY(centerWorldY);
-            const screenR = R * tf.scale;
-
+            const scx = tf.toScreenX(curr.x + nx * R), scy = tf.toScreenY(curr.y + ny * R), screenR = R * tf.scale;
             if (screenR < 4000) {
-              ctx.save();
-              ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-              ctx.setLineDash([4, 4]);
-              ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              ctx.arc(scx, scy, screenR, 0, Math.PI * 2);
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.moveTo(cx, cy);
-              ctx.lineTo(scx, scy);
-              ctx.stroke();
-
-              ctx.fillStyle = '#38bdf8';
-              ctx.beginPath();
-              ctx.arc(scx, scy, 3, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.save(); ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.arc(scx, scy, screenR, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(scx, scy); ctx.stroke();
+              ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(scx, scy, 3, 0, Math.PI * 2); ctx.fill();
               ctx.restore();
             }
           }
 
-          if (state.showVelVec && speed > 0.1) {
-            const vScale = 2.2;
-            drawArrow(ctx, cx, cy, cx + curr.vx * vScale, cy - curr.vy * vScale, '#10b981', 2.4, 'v');
-          }
-
+          if (state.showVelVec && speed > 0.1) drawArrow(ctx, cx, cy, cx + curr.vx * 2.2, cy - curr.vy * 2.2, '#10b981', 2.4, 'v');
           if (state.showAccVec) {
-            const aScale = 5.5;
-            if (Math.abs(at) > 0.05) {
-              drawArrow(ctx, cx, cy, cx + at * tx * aScale, cy - at * ty * aScale, '#f59e0b', 2.1, 'a_t');
-            }
-            if (an > 0.05) {
-              drawArrow(ctx, cx, cy, cx + an * nx * aScale, cy - an * ny * aScale, '#f43f5e', 2.1, 'a_n');
-            }
+            if (Math.abs(at) > 0.05) drawArrow(ctx, cx, cy, cx + at * tx * 5.5, cy - at * ty * 5.5, '#f59e0b', 2.1, 'a_t');
+            if (an > 0.05) drawArrow(ctx, cx, cy, cx + an * nx * 5.5, cy - an * ny * 5.5, '#f43f5e', 2.1, 'a_n');
           }
 
-          ctx.save();
-          ctx.shadowColor = '#38bdf8';
-          ctx.shadowBlur = 14;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = mainColor;
-          ctx.stroke();
+          ctx.save(); ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 2.5; ctx.strokeStyle = mainColor; ctx.stroke();
           ctx.restore();
         }
       }
@@ -1425,43 +1031,26 @@
 
     function drawTrajectoryPolyline(points, tf, color, width, dash) {
       if (!points || points.length < 2) return;
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.setLineDash(dash);
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
       ctx.beginPath();
-      points.forEach((pt, idx) => {
-        const sx = tf.toScreenX(pt.x);
-        const sy = tf.toScreenY(pt.y);
-        if (idx === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
-      });
-      ctx.stroke();
-      ctx.restore();
+      points.forEach((pt, idx) => { const sx = tf.toScreenX(pt.x), sy = tf.toScreenY(pt.y); if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
+      ctx.stroke(); ctx.restore();
     }
 
-    // --------------------------------------------------------------------------
-    // 4. TELEMETRİ, ENERJİ BARLARI VE ÖZET GÜNCELLEME
-    // --------------------------------------------------------------------------
     function updateTelemetryUI() {
       if (!state.simData || !state.simData.points) return;
       const curr = interpolateTrajectory(state.simData.points, state.t);
       if (!curr) return;
 
       const speed = Math.hypot(curr.vx, curr.vy);
-      let at = 0;
-      let an = 0;
+      let at = 0, an = 0;
       if (speed > 1e-5) {
-        const tx = curr.vx / speed;
-        const ty = curr.vy / speed;
+        const tx = curr.vx / speed, ty = curr.vy / speed;
         at = curr.ax * tx + curr.ay * ty;
-        const anx = curr.ax - at * tx;
-        const any = curr.ay - at * ty;
-        an = Math.hypot(anx, any);
+        an = Math.hypot(curr.ax - at * tx, curr.ay - at * ty);
       }
 
       const radius = an > 1e-4 ? (speed * speed) / an : Infinity;
-
       document.getElementById('hud-time').textContent = state.t.toFixed(2);
       document.getElementById('hud-scale').textContent = `${state.zoom.toFixed(1)}x`;
       document.getElementById('time-scrubber').value = Math.round((state.t / state.tMax) * 1000);
@@ -1472,10 +1061,7 @@
       document.getElementById('tel-an').textContent = `${an.toFixed(2)} m/s²`;
       document.getElementById('tel-radius').textContent = isFinite(radius) ? `${radius.toFixed(1)} m` : '∞';
 
-      const e0 = 0.5 * state.v0 * state.v0;
-      const ke = 0.5 * speed * speed;
-      const pe = Math.max(0, state.g * curr.y);
-      const loss = Math.max(0, curr.loss || 0);
+      const e0 = 0.5 * state.v0 * state.v0, ke = 0.5 * speed * speed, pe = Math.max(0, state.g * curr.y), loss = Math.max(0, curr.loss || 0);
       const normBase = Math.max(e0, ke + pe + loss, 1);
 
       document.getElementById('tel-etot').textContent = `E₀ = ${e0.toFixed(1)} J/kg`;
@@ -1489,9 +1075,7 @@
     }
 
     function updateSummaryBox() {
-      const box = document.getElementById('mode-summary-box');
-      const m = state.simData.metrics;
-
+      const box = document.getElementById('mode-summary-box'), m = state.simData.metrics;
       if (state.mode === 'inclined') {
         box.innerHTML = `
           <div class="font-semibold text-amber-500 mb-1">Eğik Düzlem Analitik Sonuçları:</div>
@@ -1507,14 +1091,11 @@
           : m.targetAngles.length === 1
           ? `<span class="text-amber-400 font-mono font-semibold">1 Çözüm: ${m.targetAngles[0].toFixed(1)}°</span>`
           : `<span class="text-emerald-400 font-mono font-semibold">${m.targetAngles[0].toFixed(1)}° (Alt) / ${m.targetAngles[1].toFixed(1)}° (Üst)</span>`;
-
         box.innerHTML = `
           <div class="font-semibold text-rose-400 mb-1">Güvenlik Parabolü &amp; Hedef Analizi:</div>
           <div class="flex justify-between"><span>Zarf Tepe Yüksekliği ($y_{max}$):</span><strong class="font-mono">${m.yVertex.toFixed(2)} m</strong></div>
           <div class="flex justify-between"><span>Zarf Yatay Menzili ($x_{max}$):</span><strong class="font-mono">${m.xMaxEnv.toFixed(2)} m</strong></div>
-          <div class="flex justify-between items-center pt-1 border-t border-slate-200 dark:border-slate-700">
-            <span>Hedef Çözümleri:</span>${solText}
-          </div>
+          <div class="flex justify-between items-center pt-1 border-t border-slate-200 dark:border-slate-700"><span>Hedef Çözümleri:</span>${solText}</div>
         `;
       } else if (state.mode === 'drag') {
         box.innerHTML = `
@@ -1541,7 +1122,7 @@
     }
 
     // --------------------------------------------------------------------------
-    // 5. TEORİK TÜRETMELER VE OLİMPİYAT SORU ATÖLYESİ İÇERİĞİ
+    // 5. TEORİK TÜRETMELER & EĞİK ATIŞ SORU ATÖLYESİ
     // --------------------------------------------------------------------------
     const THEORY_CONTENT = {
       inclined: `
@@ -1603,168 +1184,664 @@
 
     const OLYMPIAD_PROBLEMS = [
       {
-        id: 1,
-        badge: 'TÜBİTAK 1. Aşama',
-        difficulty: 'Orta',
-        diffColor: 'sky',
-        title: 'Eğik Düzlemde Dik Çarpma ve Maksimum Menzil',
-        mode: 'inclined',
+        id: 1, badge: 'TÜBİTAK 1. Aşama', difficulty: 'Orta', diffColor: 'sky',
+        title: 'Eğik Düzlemde Dik Çarpma ve Maksimum Menzil', mode: 'inclined',
         preset: { v0: 40, theta: 70.9, beta: 30, g: 10 },
-        question:
-          'Eğim açısı $\\beta = 30^\\circ$ olan bir eğik düzlemin tabanından $v_0 = 40\\,\\text{m/s}$ ilk hızla yukarı doğru eğik atılan bir cisim, eğik düzleme <strong>dik</strong> olarak çarpmaktadır ($g = 10\\,\\text{m/s}^2$). Buna göre cismin yatayla yaptığı atış açısı $\\theta$ kaç derecedir ve eğik düzlem boyunca aldığı yol kaç metredir?',
-        hint:
-          'Döndürülmüş koordinat sisteminde ($x\', y\'$) eğik düzleme dik çarpma koşulu, çarpma anında düzleme paralel hız bileşeninin sıfır olmasıdır: $v_{x\'}(T) = v_0 \\cos(\\theta - \\beta) - (g \\sin\\beta) T = 0$.',
-        solution: `
-          <p>Eğik düzleme paralel ve dik eksenlerde hareket denklemlerini yazalım ($\\alpha = \\theta - \\beta$ bağıl atış açısı olsun):</p>
-          $$T = \\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}$$
-          <p>Dik çarpma anında $v_{x'}(T) = 0$ olmalıdır:</p>
-          $$v_0 \\cos\\alpha - g \\sin\\beta \\left(\\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}\\right) = 0 \\implies \\cot\\alpha = 2 \\tan\\beta$$
-          <p>$\\beta = 30^\\circ$ için $\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}$ olduğundan $\\tan\\alpha = \\frac{\\sqrt{3}}{2} \\implies \\alpha \\approx 40.89^\\circ$ ve yatayla yapılan açı $\\theta = 30^\\circ + 40.89^\\circ = \\mathbf{70.89^\\circ}$ bulunur. Eğik düzlem menzili ise $R_{\\text{eğik}} \\approx \\mathbf{121.2\\,\\text{m}}$ olur.</p>
-        `
+        question: 'Eğim açısı $\\beta = 30^\\circ$ olan bir eğik düzlemin tabanından $v_0 = 40\\,\\text{m/s}$ ilk hızla yukarı doğru eğik atılan bir cisim, eğik düzleme <strong>dik</strong> olarak çarpmaktadır ($g = 10\\,\\text{m/s}^2$). Buna göre cismin yatayla yaptığı atış açısı $\\theta$ kaç derecedir ve eğik düzlem boyunca aldığı yol kaç metredir?',
+        hint: 'Döndürülmüş koordinat sisteminde ($x\', y\'$) eğik düzleme dik çarpma koşulu, çarpma anında düzleme paralel hız bileşeninin sıfır olmasıdır: $v_{x\'}(T) = v_0 \\cos(\\theta - \\beta) - (g \\sin\\beta) T = 0$.',
+        solution: `<p>Eğik düzleme paralel ve dik eksenlerde hareket denklemlerini yazalım ($\\alpha = \\theta - \\beta$ bağıl atış açısı olsun):</p>$$T = \\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}$$<p>Dik çarpma anında $v_{x'}(T) = 0$ olmalıdır:</p>$$v_0 \\cos\\alpha - g \\sin\\beta \\left(\\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}\\right) = 0 \\implies \\cot\\alpha = 2 \\tan\\beta$$<p>$\\beta = 30^\\circ$ için $\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}$ olduğundan $\\tan\\alpha = \\frac{\\sqrt{3}}{2} \\implies \\alpha \\approx 40.89^\\circ$ ve yatayla yapılan açı $\\theta = 30^\\circ + 40.89^\\circ = \\mathbf{70.89^\\circ}$ bulunur. Eğik düzlem menzili ise $R_{\\text{eğik}} \\approx \\mathbf{121.2\\,\\text{m}}$ olur.</p>`
+      },
+      {
+        id: 2, badge: 'IPhO Klasik', difficulty: 'Orta-İleri', diffColor: 'amber',
+        title: 'Güvenlik Parabolü ve Yörünge Kesişimi', mode: 'envelope',
+        preset: { v0: 30, theta: 45, targetX: 60, targetY: 20, g: 10 },
+        question: 'Orijinden $v_0 = 30\\,\\text{m/s}$ hızla fırlatılan bir merminin $(x_T, y_T) = (60\\,\\text{m}, 20\\,\\text{m})$ koordinatındaki bir insansız hava aracını vurması istenmektedir ($g = 10\\,\\text{m/s}^2$). Bu hedefe ulaşabilen iki farklı atış açısının ($\\theta_1$ ve $\\theta_2$) toplamı $\\theta_1 + \\theta_2$ kaç derecedir?',
+        hint: 'Kuadratik denklemde kökler toplamını ($u_1 + u_2 = \\tan\\theta_1 + \\tan\\theta_2$) ve kökler çarpımını ($u_1 u_2 = \\tan\\theta_1 \\tan\\theta_2$) kullanarak $\\tan(\\theta_1 + \\theta_2)$ ifadesini hesaplayın.',
+        solution: `<p>$u = \\tan\\theta$ için yörünge denklemi:</p>$$\\left(\\frac{g x_T^2}{2 v_0^2}\\right) u^2 - x_T u + \\left(y_T + \\frac{g x_T^2}{2 v_0^2}\\right) = 0$$<p>Vieta formüllerinden kökler toplamı ve çarpımı:</p>$$u_1 + u_2 = \\frac{2 v_0^2}{g x_T}, \\qquad u_1 u_2 = 1 + \\frac{2 v_0^2 y_T}{g x_T^2}$$<p>Toplam formülünden $\\tan(\\theta_1 + \\theta_2) = \\frac{u_1 + u_2}{1 - u_1 u_2} = -\\frac{x_T}{y_T} = -\\frac{60}{20} = -3$ elde edilir. Buradan $\\theta_1 + \\theta_2 = 180^\\circ - \\arctan(3) \\approx \\mathbf{108.43^\\circ}$ bulunur.</p>`
+      },
+      {
+        id: 3, badge: 'TÜBİTAK 2. Aşama', difficulty: 'Orta', diffColor: 'sky',
+        title: 'Eğrilik Yarıçapı ve Normal İvme Oranı', mode: 'inclined',
+        preset: { v0: 50, theta: 60, beta: 0, g: 10 },
+        question: 'Yatay düzlemden $\\theta = 60^\\circ$ açıyla atılan bir cismin fırlatıldığı andaki yörünge eğrilik yarıçapı $R_0$ ile yörüngenin en tepe noktasındaki eğrilik yarıçapı $R_{\\text{tepe}}$ arasındaki oran $R_0 / R_{\\text{tepe}}$ nedir?',
+        hint: 'Eğrilik yarıçapı $R = v^2 / a_n$ formülüyle verilir. Atış anında merkezcil ivme $a_{n,0} = g\\cos\\theta$, tepe noktasında ise $a_{n,\\text{tepe}} = g$ değerine eşittir.',
+        solution: `<p>Atış anında hız $v_0$, merkezcil ivme $a_{n,0} = g \\cos 60^\\circ$ olduğundan:</p>$$R_0 = \\frac{v_0^2}{g \\cos 60^\\circ}$$<p>Tepe noktasında hız yalnızca yatay bileşenden oluşur ($v_{\\text{tepe}} = v_0 \\cos 60^\\circ$) ve yerçekimi tamamen yörüngeye diktir ($a_{n,\\text{tepe}} = g$):</p>$$R_{\\text{tepe}} = \\frac{(v_0 \\cos 60^\\circ)^2}{g} = \\frac{v_0^2 \\cos^2 60^\\circ}{g}$$<p>İki ifade oranlanırsa: $\\frac{R_0}{R_{\\text{tepe}}} = \\frac{1}{\\cos^3 60^\\circ} = \\frac{1}{(1/2)^3} = \\mathbf{8}$ bulunur.</p>`
+      },
+      {
+        id: 4, badge: 'TÜBİTAK 1. Aşama', difficulty: 'Orta', diffColor: 'sky',
+        title: 'Esnek Olmayan Sekme ve Sonsuz Yol', mode: 'bounce',
+        preset: { v0: 25, theta: 53.13, restitution: 0.6, bounceBeta: 0, g: 10 },
+        question: 'Yatay zeminden $v_0 = 25\\,\\text{m/s}$ hız ve $\\sin\\theta = 0.8$ ($\\theta \\approx 53.13^\\circ$) açıyla fırlatılan elastik bir top, zeminle çarpışma katsayısı $e = 0.6$ olacak şekilde ardışık sekmeler yapmaktadır ($g = 10\\,\\text{m/s}^2$). Top tamamen durana kadar yatayda toplam kaç metre yol alır?',
+        hint: 'İlk sekme menzili $x_1 = \\frac{2 v_{0x} v_{0y}}{g}$ değerini hesaplayın ve sonsuz geometrik seri toplamı $X_{\\text{toplam}} = \\frac{x_1}{1 - e}$ bağıntısını uygulayın.',
+        solution: `<p>Başlangıç hız bileşenleri: $v_{0x} = 25 \\times 0.6 = 15\\,\\text{m/s}$ ve $v_{0y} = 25 \\times 0.8 = 20\\,\\text{m/s}$.</p><p>İlk sekmenin uçuş süresi ve yatay menzili:</p>$$t_1 = \\frac{2 v_{0y}}{g} = \\frac{2 \\times 20}{10} = 4\\,\\text{s}, \\qquad x_1 = v_{0x} t_1 = 15 \\times 4 = 60\\,\\text{m}$$<p>Her sekmede yatay menzil $e = 0.6$ oranında azaldığından toplam yatay yol:</p>$$X_{\\text{toplam}} = \\frac{x_1}{1 - e} = \\frac{60}{1 - 0.6} = \\mathbf{150\\,\\text{m}}$$`
+      },
+      {
+        id: 5, badge: 'TÜBİTAK 2. Aşama', difficulty: 'İleri', diffColor: 'rose',
+        title: 'Eğik Düzlemde Maksimum Menzil ve Hız Vektörleri Ortogonalliği', mode: 'inclined',
+        preset: { v0: 36, theta: 60, beta: 30, g: 10 },
+        question: 'Eğim açısı $\\beta = 30^\\circ$ olan eğik düzlemden yukarı doğru maksimum menzile ulaşacak açıyla ($\\theta_{\\text{opt}}$) $v_0 = 36\\,\\text{m/s}$ hızla fırlatılan bir parçacığın ($g = 10\\,\\text{m/s}^2$), eğik düzleme çarptığı andaki hız büyüklüğü $v_{\\text{son}}$ kaç $\\text{m/s}$\'dir?',
+        hint: 'Maksimum menzil koşulunda ($\\theta_{\\text{opt}} = 45^\\circ + \\beta/2$) ilk hız vektörü $\\vec{v}_0$ ile son hız vektörü $\\vec{v}_{\\text{son}}$ birbirine diktir ($\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$).',
+        solution: `<p>Maksimum menzil için optimal atış açısı: $\\theta_{\\text{opt}} = 45^\\circ + \\frac{30^\\circ}{2} = 60^\\circ$.</p><p>Olimpiyat teoremine göre maksimum menzil anında $\\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$ olduğundan, son hız vektörü yatayla aşağı doğru $\\phi = 90^\\circ - 60^\\circ = 30^\\circ$ açı yapar.</p>$$v_{\\text{son}} \\cos 30^\\circ = v_0 \\cos 60^\\circ \\implies v_{\\text{son}} = v_0 \\tan 30^\\circ = \\frac{36}{\\sqrt{3}} = \\mathbf{12\\sqrt{3}\\,\\text{m/s}} \\approx \\mathbf{20.78\\,\\text{m/s}}$$`
+      },
+      {
+        id: 6, badge: 'IPhO Teorik', difficulty: 'İleri', diffColor: 'rose',
+        title: 'Yüksek Bir Duvarın Üzerinden Minimum Hızla Atlama', mode: 'envelope',
+        preset: { v0: 25, theta: 58.28, targetX: 40, targetY: 11.25, g: 10 },
+        question: 'Yatay düzlemde orijinden $x_T = 40\\,\\text{m}$ uzaklıkta ve yüksekliği $y_T = 11.25\\,\\text{m}$ olan ince bir duvarın üzerinden bir topu geçirebilmek için gereken <strong>minimum</strong> ilk hız $v_{0,\\min}$ kaç $\\text{m/s}$\'dir ($g = 10\\,\\text{m/s}^2$)?',
+        hint: 'Duvarın tepe noktası $(x_T, y_T)$, minimum $v_0$ hızı için tam olarak <strong>Güvenlik Parabolü</strong> üzerinde yer almalıdır: $y_T = \\frac{v_{0,\\min}^2}{2g} - \\frac{g x_T^2}{2 v_{0,\\min}^2}$.',
+        solution: `<p>Minimum hız sınırında $(x_T, y_T)$ noktası zarf eğrisinin üzerinde bulunur:</p>$$\\frac{v_{0,\\min}^2}{g} = y_T + \\sqrt{x_T^2 + y_T^2}$$<p>Verilen değerler yerine konursa ($\\sqrt{40^2 + 11.25^2} = 41.55\\,\\text{m}$):</p>$$v_{0,\\min} = \\sqrt{10 \\times (11.25 + 41.55)} = \\sqrt{528} \\approx \\mathbf{22.98\\,\\text{m/s}}$$`
+      },
+      {
+        id: 7, badge: 'EuPhO Analitik', difficulty: 'Çok İleri', diffColor: 'violet',
+        title: 'Doğrusal Hava Direncinde Asimptotik Yatay Limit', mode: 'drag',
+        preset: { v0: 40, theta: 60, mass: 2.0, b: 1.0, c: 0.001, g: 10 },
+        question: 'Kütlesi $m = 2\\,\\text{kg}$ olan bir cisim, doğrusal hava direnci $\\vec{F}_d = -b\\vec{v}$ ($b = 1\\,\\text{kg/s}$) etkisinde $v_0 = 40\\,\\text{m/s}$ hız ve $\\theta = 60^\\circ$ açıyla fırlatılıyor. Çok yüksek bir uçurumun kenarından atıldığı varsayılırsa ($t \\to \\infty$), cismin yatayda alabileceği <strong>asimptotik maksimum mesafe</strong> $x_\\infty$ kaç metredir?',
+        hint: 'Yatay hareket denklemi $m \\frac{dv_x}{dt} = -b v_x$ integrali alındığında $v_x(t) = v_{0x} e^{-(b/m)t}$ bulunur. Konum için $x(t) = \\int_0^t v_x(\\tau)\\,d\\tau$ integralinde $t \\to \\infty$ limitini alın.',
+        solution: `<p>Yatay eksende Newton'un ikinci yasası:</p>$$m \\frac{dv_x}{dt} = -b v_x \\implies v_x(t) = (v_0 \\cos\\theta) e^{-(b/m)t}$$<p>$t \\to \\infty$ limitinde yatay yer değiştirme:</p>$$x_\\infty = \\frac{m v_0 \\cos\\theta}{b} = \\frac{2 \\times 40 \\times \\cos 60^\\circ}{1} = \\mathbf{40\\,\\text{m}}$$`
+      },
+      {
+        id: 8, badge: 'IPhO Seçme', difficulty: 'Çok İleri', diffColor: 'violet',
+        title: 'Eğik Düzlemde Tam Esnek Sekmeler ve Ardışık Menzil Oranı', mode: 'bounce',
+        preset: { v0: 20, theta: 60, restitution: 1.0, bounceBeta: 30, g: 10 },
+        question: 'Eğim açısı $\\beta = 30^\\circ$ olan sürtünmesiz bir eğik düzlemin tepe noktasından, düzleme <strong>dik</strong> olarak ($\\theta = 90^\\circ - \\beta = 60^\\circ$) $v_0 = 20\\,\\text{m/s}$ hızla fırlatılan bir top düzlemle tam esnek ($e = 1$) çarpışmalar yaparak aşağı doğru sekmektedir. Topun 1. sekme mesafesi $x\'_1$ ile 3. sekme mesafesi $x\'_3$ arasındaki oran $x\'_3 / x\'_1$ kaçtır?',
+        hint: 'Döndürülmüş eksenlerde ($x\', y\'$) ilk atış düzleme dik olduğundan $v_{0x\'} = 0$ ve uçuş süresi her sekmede aynıdır ($T = \\frac{2 v_0}{g \\cos\\beta}$).',
+        solution: `<p>Tam esnek çarpışmada ($e = 1$) düzleme dik hız bileşeni her sekmede korunur, bu nedenle her sekmenin uçuş süresi eşittir. $n$. sekmede alınan eğik düzlem mesafesi:</p>$$x'_n = (2n - 1) \\left(\\frac{1}{2} g \\sin\\beta \\, T^2\\right)$$<p>Buradan Galileo tek sayılar kuralı gereği $\\frac{x'_3}{x'_1} = 2(3) - 1 = \\mathbf{5}$ bulunur.</p>`
+      }
+    ];
+
+    // --------------------------------------------------------------------------
+    // 6. TÜBİTAK 2. AŞAMA DENEME SINAVLARI (SVG TEKNİK DİYAGRAMLI)
+    // --------------------------------------------------------------------------
+    const EXAM_DIAGRAMS = {
+      '1-1': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="arr1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker></defs>
+        <line x1="20" y1="160" x2="290" y2="160" stroke="#64748b" stroke-width="3"/>
+        <line x1="245" y1="20" x2="245" y2="160" stroke="#94a3b8" stroke-width="4"/>
+        <ellipse cx="245" cy="72" rx="11" ry="5" stroke="#f59e0b" stroke-width="2.5" fill="#0f172a"/>
+        <line x1="245" y1="58" x2="245" y2="28" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr1)"/>
+        <text x="255" y="42" fill="#38bdf8" font-size="13" font-family="monospace" font-weight="bold">v</text>
+        <line x1="95" y1="150" x2="245" y2="72" stroke="#f59e0b" stroke-width="2"/>
+        <rect x="75" y="138" width="24" height="20" rx="3" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="81" y="152" fill="#f8fafc" font-size="12" font-family="monospace">m</text>
+        <text x="152" y="102" fill="#f59e0b" font-size="13" font-family="monospace">L</text>
+        <path d="M135 160 A 40 40 0 0 0 130 142" stroke="#10b981" stroke-width="1.5"/>
+        <text x="140" y="152" fill="#10b981" font-size="12" font-family="monospace">θ</text>
+        <line x1="265" y1="72" x2="265" y2="160" stroke="#64748b" stroke-dasharray="3 3"/>
+        <text x="271" y="120" fill="#94a3b8" font-size="12" font-family="monospace">y</text>
+      </svg>`,
+      '1-2': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="160" cy="95" r="76" stroke="#38bdf8" stroke-width="4"/>
+        <circle cx="160" cy="43" r="24" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+        <circle cx="160" cy="43" r="2.5" fill="#f59e0b"/>
+        <line x1="160" y1="43" x2="177" y2="26" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="163" y="31" fill="#f59e0b" font-size="11" font-family="monospace">r</text>
+        <text x="190" y="50" fill="#f59e0b" font-size="12" font-family="monospace">m</text>
+        <line x1="160" y1="95" x2="218" y2="143" stroke="#38bdf8" stroke-width="1.5"/>
+        <circle cx="160" cy="95" r="2.5" fill="#38bdf8"/>
+        <text x="182" y="114" fill="#38bdf8" font-size="12" font-family="monospace">R</text>
+        <text x="236" y="155" fill="#38bdf8" font-size="13" font-family="monospace">M</text>
+        <line x1="45" y1="40" x2="45" y2="75" stroke="#94a3b8" stroke-width="1.8"/>
+        <path d="M41 70L45 77L49 70" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="52" y="60" fill="#94a3b8" font-size="12" font-family="monospace">g</text>
+      </svg>`,
+      '1-3': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="20" y1="162" x2="300" y2="162" stroke="#64748b" stroke-width="2.5"/>
+        <rect x="145" y="72" width="155" height="6" fill="#334155"/>
+        <rect x="145" y="160" width="155" height="6" fill="#475569"/>
+        <circle cx="42" cy="36" r="6" fill="#f59e0b"/>
+        <line x1="48" y1="36" x2="82" y2="36" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M77 32L84 36L77 40" stroke="#38bdf8" stroke-width="2"/>
+        <text x="60" y="28" fill="#38bdf8" font-size="12" font-family="monospace">v₀</text>
+        <path d="M42 36 Q 105 36 145 156 Q 185 78 232 78" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="42" y1="44" x2="42" y2="160" stroke="#64748b" stroke-dasharray="3 3"/>
+        <text x="25" y="104" fill="#94a3b8" font-size="12" font-family="monospace">H</text>
+        <line x1="285" y1="78" x2="285" y2="160" stroke="#94a3b8" stroke-dasharray="3 3"/>
+        <text x="242" y="122" fill="#94a3b8" font-size="11" font-family="monospace">h=0.75H</text>
+        <text x="38" y="177" fill="#e2e8f0" font-size="12" font-family="monospace">A</text>
+        <text x="142" y="177" fill="#e2e8f0" font-size="12" font-family="monospace">B</text>
+        <text x="228" y="66" fill="#e2e8f0" font-size="12" font-family="monospace">C</text>
+      </svg>`,
+      '1-4': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="160" cy="95" rx="115" ry="62" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+        <ellipse cx="182" cy="95" rx="93" ry="54" stroke="#10b981" stroke-width="2"/>
+        <circle cx="225" cy="95" r="11" fill="#f59e0b"/>
+        <text x="220" y="99" fill="#090d16" font-size="11" font-weight="bold" font-family="monospace">M</text>
+        <circle cx="45" cy="95" r="4.5" fill="#f43f5e"/>
+        <line x1="45" y1="95" x2="45" y2="55" stroke="#f43f5e" stroke-width="2"/>
+        <path d="M41 61L45 53L49 61" stroke="#f43f5e" stroke-width="2"/>
+        <text x="16" y="75" fill="#f43f5e" font-size="11" font-family="monospace">√2V₀</text>
+        <line x1="45" y1="95" x2="225" y2="95" stroke="#64748b" stroke-dasharray="2 2"/>
+        <text x="120" y="89" fill="#94a3b8" font-size="11" font-family="monospace">rₐ</text>
+        <text x="246" y="89" fill="#94a3b8" font-size="11" font-family="monospace">rₚ</text>
+      </svg>`,
+      '2-1': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="45" y="42" width="230" height="8" fill="#38bdf8"/>
+        <rect x="45" y="132" width="230" height="8" fill="#38bdf8"/>
+        <rect x="160" y="50" width="115" height="41" fill="rgba(168,85,247,0.28)" stroke="#a855f7"/>
+        <rect x="160" y="91" width="115" height="41" fill="rgba(245,158,11,0.28)" stroke="#f59e0b"/>
+        <text x="92" y="95" fill="#94a3b8" font-size="12" font-family="monospace">ε₀</text>
+        <text x="210" y="75" fill="#c084fc" font-size="12" font-family="monospace">ε₁</text>
+        <text x="210" y="116" fill="#fbbf24" font-size="12" font-family="monospace">ε₂</text>
+        <text x="155" y="32" fill="#38bdf8" font-size="12" font-family="monospace">+V</text>
+        <text x="155" y="156" fill="#38bdf8" font-size="12" font-family="monospace">0</text>
+        <line x1="286" y1="50" x2="286" y2="132" stroke="#64748b" stroke-dasharray="3 3"/>
+        <text x="291" y="95" fill="#94a3b8" font-size="12" font-family="monospace">h</text>
+        <text x="152" y="175" fill="#94a3b8" font-size="11" font-family="monospace">L/2   |   L/2</text>
+      </svg>`,
+      '2-2': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="30" y="15" width="260" height="160" rx="10" fill="#1e293b" stroke="#475569"/>
+        <circle cx="135" cy="95" r="62" fill="#090d16" stroke="#38bdf8" stroke-width="2.5"/>
+        <circle cx="135" cy="95" r="2.5" fill="#94a3b8"/>
+        <text x="128" y="88" fill="#94a3b8" font-size="11" font-family="monospace">O</text>
+        <line x1="135" y1="95" x2="92" y2="52" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="102" y="76" fill="#38bdf8" font-size="11" font-family="monospace">R</text>
+        <circle cx="165" cy="95" r="5" fill="#f43f5e"/>
+        <text x="158" y="84" fill="#f43f5e" font-size="12" font-family="monospace">+q</text>
+        <line x1="135" y1="95" x2="165" y2="95" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="146" y="109" fill="#f59e0b" font-size="11" font-family="monospace">x</text>
+        <circle cx="245" cy="95" r="4.5" stroke="#10b981" stroke-dasharray="2 2"/>
+        <text x="235" y="84" fill="#10b981" font-size="11" font-family="monospace">q'</text>
+        <line x1="265" y1="175" x2="265" y2="186" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="255" y1="186" x2="275" y2="186" stroke="#94a3b8" stroke-width="2"/>
+      </svg>`,
+      '2-3': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="160" cy="95" r="74" stroke="#38bdf8" stroke-width="3.5"/>
+        <ellipse cx="160" cy="95" rx="26" ry="10" stroke="#f59e0b" stroke-width="2.5"/>
+        <line x1="160" y1="95" x2="218" y2="48" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="186" y="66" fill="#38bdf8" font-size="12" font-family="monospace">b</text>
+        <text x="236" y="55" fill="#38bdf8" font-size="12" font-family="monospace">I₁</text>
+        <text x="156" y="118" fill="#f59e0b" font-size="11" font-family="monospace">a, I₂</text>
+        <line x1="160" y1="10" x2="160" y2="180" stroke="#64748b" stroke-dasharray="3 3"/>
+      </svg>`,
+      '2-4': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="55,155 155,155 105,40" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+        <polygon points="105,40 155,155 155,40" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="2"/>
+        <line x1="25" y1="112" x2="80" y2="98" stroke="#10b981" stroke-width="2.2"/>
+        <line x1="80" y1="98" x2="155" y2="98" stroke="#10b981" stroke-width="2.2"/>
+        <line x1="155" y1="98" x2="215" y2="115" stroke="#10b981" stroke-width="2.2"/>
+        <text x="98" y="33" fill="#e2e8f0" font-size="11" font-family="monospace">A</text>
+        <text x="44" y="167" fill="#e2e8f0" font-size="11" font-family="monospace">B</text>
+        <text x="158" y="167" fill="#e2e8f0" font-size="11" font-family="monospace">C</text>
+        <text x="158" y="35" fill="#e2e8f0" font-size="11" font-family="monospace">D</text>
+        <text x="95" y="128" fill="#38bdf8" font-size="12" font-family="monospace">n₁</text>
+        <text x="132" y="75" fill="#f59e0b" font-size="12" font-family="monospace">n₂</text>
+      </svg>`,
+      '3-1': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="45" y1="160" x2="290" y2="160" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="45" y1="20" x2="45" y2="160" stroke="#94a3b8" stroke-width="2"/>
+        <text x="282" y="175" fill="#94a3b8" font-size="12" font-family="monospace">T</text>
+        <text x="28" y="30" fill="#94a3b8" font-size="12" font-family="monospace">S</text>
+        <rect x="85" y="36" width="165" height="104" stroke="#38bdf8" stroke-width="2.5"/>
+        <rect x="167" y="36" width="83" height="52" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <text x="80" y="175" fill="#38bdf8" font-size="11" font-family="monospace">T₁</text>
+        <text x="160" y="175" fill="#f59e0b" font-size="11" font-family="monospace">Tₘ</text>
+        <text x="244" y="175" fill="#38bdf8" font-size="11" font-family="monospace">T₂</text>
+        <text x="22" y="42" fill="#38bdf8" font-size="11" font-family="monospace">S₂</text>
+        <text x="22" y="92" fill="#f59e0b" font-size="11" font-family="monospace">Sₘ</text>
+        <text x="22" y="142" fill="#38bdf8" font-size="11" font-family="monospace">S₁</text>
+      </svg>`,
+      '3-2': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="35" y="55" width="250" height="80" rx="6" stroke="#38bdf8" stroke-width="3" fill="#0f172a"/>
+        <rect x="154" y="57" width="12" height="76" fill="#f59e0b"/>
+        <text x="80" y="98" fill="#e2e8f0" font-size="12" font-family="monospace">P₀, V₀, T₀</text>
+        <text x="195" y="98" fill="#e2e8f0" font-size="12" font-family="monospace">P₀, V₀, T₀</text>
+        <line x1="168" y1="95" x2="192" y2="95" stroke="#10b981" stroke-width="2"/>
+        <path d="M187 91L194 95L187 99" stroke="#10b981" stroke-width="2"/>
+      </svg>`,
+      '3-3': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="65" y1="152" x2="245" y2="152" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="65" y1="112" x2="245" y2="112" stroke="#f59e0b" stroke-width="3"/>
+        <line x1="65" y1="36" x2="245" y2="36" stroke="#f43f5e" stroke-width="3"/>
+        <text x="252" y="156" fill="#38bdf8" font-size="12" font-family="monospace">E₁ = 0</text>
+        <text x="252" y="116" fill="#f59e0b" font-size="12" font-family="monospace">E₂ = 5ε</text>
+        <text x="252" y="40" fill="#f43f5e" font-size="12" font-family="monospace">E₃ = 50ε</text>
+        <circle cx="110" cy="152" r="4" fill="#fff"/><circle cx="135" cy="152" r="4" fill="#fff"/><circle cx="160" cy="152" r="4" fill="#fff"/>
+        <circle cx="125" cy="112" r="4" fill="#fff"/><circle cx="155" cy="112" r="4" fill="#fff"/>
+        <circle cx="140" cy="36" r="4" fill="#fff"/>
+      </svg>`,
+      '3-4': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M45 68 Q 160 54 275 34" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+        <path d="M45 122 Q 160 136 275 156" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+        <ellipse cx="160" cy="95" rx="10" ry="38" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="160" y1="133" x2="160" y2="168" stroke="#94a3b8" stroke-width="4"/>
+        <line x1="55" y1="95" x2="95" y2="95" stroke="#10b981" stroke-width="2.2"/>
+        <path d="M90 91L97 95L90 99" stroke="#10b981" stroke-width="2.2"/>
+        <text x="62" y="86" fill="#10b981" font-size="12" font-family="monospace">v₁, S₁</text>
+        <text x="154" y="48" fill="#38bdf8" font-size="12" font-family="monospace">S</text>
+        <line x1="215" y1="95" x2="255" y2="95" stroke="#f59e0b" stroke-width="2.2"/>
+        <path d="M250 91L257 95L250 99" stroke="#f59e0b" stroke-width="2.2"/>
+        <text x="220" y="86" fill="#f59e0b" font-size="12" font-family="monospace">v₄, S₄</text>
+      </svg>`,
+      '4-1': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="85" y1="135" x2="195" y2="135" stroke="#38bdf8" stroke-width="4"/>
+        <line x1="195" y1="135" x2="195" y2="35" stroke="#38bdf8" stroke-width="4"/>
+        <circle cx="195" cy="135" r="5" fill="#f59e0b"/>
+        <line x1="85" y1="175" x2="85" y2="142" stroke="#f43f5e" stroke-width="2.5"/>
+        <path d="M81 148L85 140L89 148" stroke="#f43f5e" stroke-width="2.5"/>
+        <text x="94" y="168" fill="#f43f5e" font-size="12" font-family="monospace">I (itme)</text>
+        <text x="72" y="128" fill="#e2e8f0" font-size="12" font-family="monospace">A</text>
+        <text x="204" y="142" fill="#e2e8f0" font-size="12" font-family="monospace">B</text>
+        <text x="204" y="42" fill="#e2e8f0" font-size="12" font-family="monospace">C</text>
+        <text x="135" y="126" fill="#94a3b8" font-size="11" font-family="monospace">m, d</text>
+      </svg>`,
+      '4-2': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="160" cy="145" rx="75" ry="18" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.12)"/>
+        <line x1="85" y1="145" x2="160" y2="32" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="235" y1="145" x2="160" y2="32" stroke="#38bdf8" stroke-width="2.5"/>
+        <ellipse cx="160" cy="95" rx="42" ry="10" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 2"/>
+        <line x1="160" y1="32" x2="160" y2="145" stroke="#64748b" stroke-dasharray="3 3"/>
+        <text x="166" y="82" fill="#94a3b8" font-size="11" font-family="monospace">H</text>
+        <text x="192" y="148" fill="#38bdf8" font-size="11" font-family="monospace">R</text>
+        <text x="208" y="96" fill="#f59e0b" font-size="11" font-family="monospace">dq (σ)</text>
+      </svg>`,
+      '4-3': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="45" y1="160" x2="285" y2="160" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="45" y1="20" x2="45" y2="160" stroke="#94a3b8" stroke-width="2"/>
+        <text x="278" y="175" fill="#94a3b8" font-size="12" font-family="monospace">V</text>
+        <text x="28" y="30" fill="#94a3b8" font-size="12" font-family="monospace">P</text>
+        <line x1="80" y1="45" x2="195" y2="45" stroke="#38bdf8" stroke-width="2.5"/>
+        <path d="M195 45 Q 225 95 255 128" stroke="#f59e0b" stroke-width="2.5"/>
+        <path d="M255 128 Q 150 105 80 45" stroke="#10b981" stroke-width="2.5"/>
+        <text x="72" y="38" fill="#e2e8f0" font-size="11" font-family="monospace">1</text>
+        <text x="198" y="42" fill="#e2e8f0" font-size="11" font-family="monospace">2</text>
+        <text x="260" y="132" fill="#e2e8f0" font-size="11" font-family="monospace">3</text>
+        <text x="72" y="174" fill="#94a3b8" font-size="11" font-family="monospace">V₀</text>
+        <text x="188" y="174" fill="#94a3b8" font-size="11" font-family="monospace">3V₀</text>
+      </svg>`,
+      '4-4': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="160" cy="95" r="72" stroke="#38bdf8" stroke-width="2.5" fill="rgba(56,189,248,0.08)"/>
+        <circle cx="160" cy="95" r="32" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="160" cy="95" r="2.5" fill="#fff"/>
+        <path d="M55 75 L 90 80 Q 138 58 175 66 Q 210 75 245 125" stroke="#10b981" stroke-width="2.2"/>
+        <text x="148" y="114" fill="#f59e0b" font-size="11" font-family="monospace">rₘᵢₙ</text>
+        <text x="225" y="55" fill="#38bdf8" font-size="11" font-family="monospace">n(r)</text>
+      </svg>`,
+      '4-5': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="45" y1="48" x2="275" y2="48" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="45" y1="142" x2="275" y2="142" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="45" y1="48" x2="45" y2="78" stroke="#94a3b8" stroke-width="2.5"/>
+        <rect x="37" y="78" width="16" height="34" stroke="#f59e0b" stroke-width="2" fill="#0f172a"/>
+        <line x1="45" y1="112" x2="45" y2="142" stroke="#94a3b8" stroke-width="2.5"/>
+        <text x="20" y="99" fill="#f59e0b" font-size="12" font-family="monospace">R</text>
+        <line x1="175" y1="38" x2="175" y2="152" stroke="#38bdf8" stroke-width="5"/>
+        <line x1="180" y1="95" x2="225" y2="95" stroke="#f43f5e" stroke-width="2.5"/>
+        <path d="M219 91L227 95L219 99" stroke="#f43f5e" stroke-width="2.5"/>
+        <text x="232" y="99" fill="#f43f5e" font-size="12" font-family="monospace">F₀</text>
+        <text x="105" y="75" fill="#64748b" font-size="12" font-family="monospace">⊗ B</text>
+        <text x="245" y="130" fill="#64748b" font-size="12" font-family="monospace">⊗ B</text>
+      </svg>`,
+      '4-6': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="90" y1="22" x2="230" y2="22" stroke="#64748b" stroke-width="4"/>
+        <rect x="152" y="22" width="16" height="92" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="154" y="114" width="12" height="24" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <circle cx="160" cy="152" r="14" fill="#1e293b" stroke="#10b981" stroke-width="2.5"/>
+        <text x="155" y="156" fill="#10b981" font-size="12" font-family="monospace">m</text>
+        <text x="115" y="72" fill="#38bdf8" font-size="11" font-family="monospace">L₀, E, μ</text>
+        <text x="174" y="130" fill="#f59e0b" font-size="11" font-family="monospace">ΔL</text>
+      </svg>`,
+      '5-1': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="205" cy="95" r="48" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="35" y1="95" x2="285" y2="95" stroke="#64748b" stroke-dasharray="3 3"/>
+        <line x1="45" y1="65" x2="167" y2="65" stroke="#10b981" stroke-width="2.2"/>
+        <line x1="167" y1="65" x2="112" y2="22" stroke="#10b981" stroke-width="2.2"/>
+        <line x1="205" y1="95" x2="145" y2="48" stroke="#f59e0b" stroke-dasharray="3 2"/>
+        <text x="65" y="84" fill="#f59e0b" font-size="12" font-family="monospace">b</text>
+        <text x="208" y="122" fill="#38bdf8" font-size="12" font-family="monospace">R</text>
+        <text x="125" y="58" fill="#10b981" font-size="12" font-family="monospace">θ</text>
+      </svg>`,
+      '5-2': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="55" y="55" width="210" height="80" rx="4" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="75" y1="95" x2="145" y2="95" stroke="#10b981" stroke-width="2.2"/>
+        <path d="M140 91L147 95L140 99" stroke="#10b981" stroke-width="2.2"/>
+        <text x="95" y="86" fill="#10b981" font-size="12" font-family="monospace">Eₓ</text>
+        <line x1="210" y1="122" x2="210" y2="68" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M206 74L210 66L214 74" stroke="#f59e0b" stroke-width="2"/>
+        <text x="218" y="98" fill="#f59e0b" font-size="12" font-family="monospace">Eᵧ</text>
+        <text x="150" y="42" fill="#f43f5e" font-size="12" font-family="monospace">⊙ B₂</text>
+      </svg>`,
+      '5-3': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="95" y1="25" x2="225" y2="25" stroke="#64748b" stroke-width="4"/>
+        <line x1="160" y1="25" x2="160" y2="165" stroke="#64748b" stroke-dasharray="3 3"/>
+        <line x1="160" y1="25" x2="205" y2="155" stroke="#38bdf8" stroke-width="4"/>
+        <circle cx="182" cy="92" r="7" fill="#f59e0b"/>
+        <text x="195" y="95" fill="#f59e0b" font-size="11" font-family="monospace">M/2</text>
+        <text x="166" y="72" fill="#10b981" font-size="11" font-family="monospace">θ</text>
+        <text x="142" y="62" fill="#94a3b8" font-size="11" font-family="monospace">x</text>
+        <text x="212" y="138" fill="#38bdf8" font-size="11" font-family="monospace">M, L</text>
+      </svg>`,
+      '5-4': `<svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="42" y="38" width="10" height="114" fill="#38bdf8"/>
+        <rect x="148" y="38" width="10" height="114" fill="#f43f5e"/>
+        <text x="32" y="30" fill="#38bdf8" font-size="11" font-family="monospace">Katot</text>
+        <text x="138" y="30" fill="#f43f5e" font-size="11" font-family="monospace">Anot</text>
+        <path d="M52 95 L 82 95 L 105 78 M 82 95 L 105 112 L 148 70 M 105 112 L 148 125" stroke="#10b981" stroke-width="1.8"/>
+        <text x="92" y="168" fill="#94a3b8" font-size="11" font-family="monospace">d</text>
+        <path d="M185 45 Q 210 148 295 85" stroke="#f59e0b" stroke-width="2.2"/>
+        <text x="220" y="152" fill="#f59e0b" font-size="11" font-family="monospace">V(Pd) Paschen</text>
+      </svg>`
+    };
+
+    const SECOND_STAGE_EXAMS = [
+      {
+        id: 1,
+        code: 'DENEME-01',
+        title: 'Mekanik, Yuvarlanma & Yörünge Dinamiği',
+        subtitle: '2025 Soru 1-2-3 & 2021 Soru 1-5 Referanslı İleri Mekanik Denemesi',
+        durationMin: 240,
+        totalPoints: 70,
+        questions: [
+          {
+            no: 1, diagramKey: '1-1', title: 'Kısıtlı Kinematik ve Temas Kesilme Koşulu', points: 15, topic: 'Mekanik / Kısıtlı Hareket',
+            stem: 'Sürtünmesiz yatay bir zemin üzerinde duran $m$ kütleli noktasal bir cisme $L$ uzunluğunda esnemeyen kütlesiz bir ip bağlanmıştır. İpin diğer ucu, başlangıçta cisimden yatayda $L$ kadar uzakta bulunan düşey bir mile geçirilmiş kütlesiz bir halkaya bağlıdır. Halka, mil boyunca yukarı doğru sabit $v$ hızıyla çekilmektedir. Yerçekimi ivmesi $g$\'dir.',
+            parts: [
+              { label: 'a)', text: 'Halka yerden $y$ yüksekliğine ulaştığında, ipin yatayla yaptığı açı $\\theta$ olmak üzere cismin yatay hızını ($v_x$) ve yatay ivmesini ($a_x$) $v$, $L$ ve $\\theta$ cinsinden bulunuz.', sol: 'İp uzunluğu sabit olduğundan ip doğrultusundaki hız bileşenleri eşittir: $v_x \\cos\\theta = v \\sin\\theta \\implies v_x = v \\tan\\theta$. Zamana göre türev alınırsa ($\\dot{y} = v = L\\cos\\theta \\, \\dot{\\theta}$): $$a_x = v \\sec^2\\theta \\, \\dot{\\theta} = \\frac{v^2}{L \\cos^3\\theta}$$' },
+              { label: 'b)', text: 'Halka yerden $y = L/2$ yüksekliğine çıktığı anda $m$ kütleli cismin zeminle temasının kesildiği gözlemleniyorsa $v$ sabit hızını $g$ ve $L$ cinsinden bulunuz.', sol: 'Temas kesilme anında zemin tepkisi $N = 0$ olur; ipteki gerilme $T$ için $T\\sin\\theta = mg$ ve $T\\cos\\theta = m a_x$ sağlanır. İki denklem oranlanırsa $a_x = g \\cot\\theta$ elde edilir. $y = L/2$ iken $\\sin\\theta = 1/2 \\implies \\theta = 30^\\circ$ ve $\\cos\\theta = \\sqrt{3}/2$, $\\cot\\theta = \\sqrt{3}$ olur: $$\\frac{v^2}{L (\\sqrt{3}/2)^3} = g\\sqrt{3} \\implies v^2 = \\frac{9}{8} gL \\implies v = \\frac{3}{2}\\sqrt{\\frac{gL}{2}}$$' }
+            ]
+          },
+          {
+            no: 2, diagramKey: '1-2', title: 'İçi Boş Silindir İçinde Yuvarlanan Diskin Küçük Salınımları', points: 20, topic: 'Mekanik / Dönme & Küçük Salınımlar',
+            stem: 'Yarıçapı $R$, kütlesi $M$ olan ince homojen bir çember, yatay eksenli sabit bir silindirik mil üzerine içeriden asılmıştır. Milin yarıçapı $r$ ($r < R$) ve kütlesi $m$ olup homojen bir disk şeklindedir. Çember ile mil arasında kayma olmaksızın yeterli sürtünme vardır.',
+            parts: [
+              { label: 'a)', text: 'Mil sabit tutulurken çemberin denge konumu etrafındaki küçük açısal genlikli salınımlarının periyodunu bulunuz.', sol: 'Çemberin kütle merkezi $R-r$ yarıçaplı çember çizer. Anlık temas noktasına göre eylemsizlik momenti $I_{\\text{temas}} = MR^2 + MR^2 = 2MR^2$ ve geri çağırıcı tork $\\tau \\approx -Mg(R-r)\\theta$ olduğundan: $$T_a = 2\\pi\\sqrt{\\frac{2R^2}{g(R-r)}}$$' },
+              { label: 'b)', text: 'Şimdi $m$ kütleli milin kendi sabit merkezi etrafında sürtünmesizce dönebildiğini kabul ediniz. Çember ve mil birbirleri üzerinde kaymadan hareket ettiğine göre sistemin küçük salınım periyodunu $M, m, R, r$ ve $g$ cinsinden bulunuz.', sol: 'Kütle merkezinin açısal yer değiştirmesi $\\theta$, çemberin kendi merkezi etrafındaki dönüşü $\\phi$ ve milin dönüşü $\\psi$ olsun. Kaymama koşulu: $R\\phi - (R-r)\\theta = r\\psi$. Enerji korunumundan etkin eylemsizlik momenti çözülürse: $$T_b = 2\\pi\\sqrt{\\frac{2(R-r)}{g} \\cdot \\frac{m + 2M}{m + M}}$$' }
+            ]
+          },
+          {
+            no: 3, diagramKey: '1-3', title: 'Tünel İçinde Kaymadan Zıplayan Küresel Top', points: 18, topic: 'Mekanik / İtme-Momentum & Açısal Momentum',
+            stem: 'Kütlesi $m$, yarıçapı $r$ ($r \\ll H$) olan içi dolu homojen bir küre ($I = \\frac{2}{5}mr^2$), yerden $H$ yüksekliğinden yatay $v_0$ hızıyla fırlatılıyor. Küre, yatayda $AB$ mesafesini aldıktan sonra yüksekliği $h = 0.75 H$ olan paralel tavanlı bir tünelin girişindeki $B$ noktasında tabanla tamamen esnek çarpışma yapıyor.',
+            parts: [
+              { label: 'a)', text: '$B$ noktasındaki çarpışmadan hemen sonra topun yatay hız bileşenini ($v_{1x}$), düşey hız bileşenini ($v_{1y}$) ve açısal hızını ($\\omega_1$) bulunuz.', sol: 'Düşey hız esnek çarpışmada ters döner: $v_{1y} = \\sqrt{2gH}$. Yatay itme $J_x$ ve açısal itme $J_x r = I\\omega_1$ ile kaymama koşulu $v_{1x} = \\omega_1 r$ birleştirilirse: $$m(v_0 - v_{1x}) = \\frac{I}{r^2} v_{1x} = \\frac{2}{5}m v_{1x} \\implies v_{1x} = \\frac{5}{7}v_0, \\qquad \\omega_1 = \\frac{5v_0}{7r}$$' },
+              { label: 'b)', text: 'Top $B$ noktasından sıçradıktan sonra tünelin tavanına $C$ noktasında çarpıyorsa, $C$ noktasının $A$ noktasına olan yatay uzaklığının $AB$ mesafesine oranını ($x_{AC} / x_{AB}$) bulunuz.', sol: '$AB$ uçuş süresi $t_1 = \\sqrt{2H/g}$, $x_{AB} = v_0 t_1$. $B$\'den $C$\'ye ($y = 0.75H$) çıkış süresi $t_2 = t_1 / 2$. Bu aralıkta yatay yol $x_{BC} = \\frac{5}{7}v_0 \\cdot \\frac{t_1}{2} = \\frac{5}{14}x_{AB}$. Dolayısıyla: $$\\frac{x_{AC}}{x_{AB}} = 1 + \\frac{5}{14} = \\frac{19}{14}$$' }
+            ]
+          },
+          {
+            no: 4, diagramKey: '1-4', title: 'Kademeli İtki ile Eliptik Yörünge Transferi', points: 17, topic: 'Mekanik / Kepler Kanunları',
+            stem: '$M$ kütleli gezegen etrafında eliptik yörüngede dolanan bir uydunun en yakın uzaklığındaki hızı, en uzak uzaklığındaki hızı $V_0$\'ın 4 katıdır ve periyodu $T$\'dir. Uydu enöte noktasındayken hızını aynı yönde $\\sqrt{2}V_0$ değerine çıkarıyor. Yeni yörüngesinde yarım tur attıktan sonra hızını tekrar aynı yönde $\\sqrt{5/2}V_0$ yapıyor.',
+            parts: [
+              { label: 'a)', text: 'İlk eliptik yörüngenin yarı-büyük ekseni $a_1$ ile başlangıçtaki enöte uzaklığı $r_a$ arasındaki oranı bulunuz.', sol: 'Açısal momentum korunumundan $r_p v_p = r_a v_a \\implies r_a = 4 r_p$. Yarı-büyük eksen $a_1 = \\frac{r_p + r_a}{2} = \\frac{5}{8}r_a$.' },
+              { label: 'b)', text: 'İkinci ateşleme sonrasında uydunun oturduğu son yörüngenin periyodu $T_{\\text{son}}$ kaç $T$ olur?', sol: 'Vis-viva denkleminden $a_2 = \\frac{5}{6}r_a$ ve $a_3 = \\frac{r_a}{2}$ elde edilir. Kepler\'in 3. yasasından: $$\\frac{T_{\\text{son}}}{T} = \\left(\\frac{a_3}{a_1}\\right)^{3/2} = \\left(\\frac{4}{5}\\right)^{3/2} = \\frac{8}{5\\sqrt{5}}$$' }
+            ]
+          }
+        ]
       },
       {
         id: 2,
-        badge: 'IPhO Klasik',
-        difficulty: 'Orta-İleri',
-        diffColor: 'amber',
-        title: 'Güvenlik Parabolü ve Yörünge Kesişimi',
-        mode: 'envelope',
-        preset: { v0: 30, theta: 45, targetX: 60, targetY: 20, g: 10 },
-        question:
-          'Orijinden $v_0 = 30\\,\\text{m/s}$ hızla fırlatılan bir merminin $(x_T, y_T) = (60\\,\\text{m}, 20\\,\\text{m})$ koordinatındaki bir insansız hava aracını vurması istenmektedir ($g = 10\\,\\text{m/s}^2$). Bu hedefe ulaşabilen iki farklı atış açısının ($\\theta_1$ ve $\\theta_2$) toplamı $\\theta_1 + \\theta_2$ kaç derecedir?',
-        hint:
-          'Kuadratik denklemde kökler toplamını ($u_1 + u_2 = \\tan\\theta_1 + \\tan\\theta_2$) ve kökler çarpımını ($u_1 u_2 = \\tan\\theta_1 \\tan\\theta_2$) kullanarak $\\tan(\\theta_1 + \\theta_2)$ ifadesini hesaplayın.',
-        solution: `
-          <p>$u = \\tan\\theta$ için yörünge denklemi:</p>
-          $$\\left(\\frac{g x_T^2}{2 v_0^2}\\right) u^2 - x_T u + \\left(y_T + \\frac{g x_T^2}{2 v_0^2}\\right) = 0$$
-          <p>Vieta formüllerinden kökler toplamı ve çarpımı:</p>
-          $$u_1 + u_2 = \\frac{2 v_0^2}{g x_T}, \\qquad u_1 u_2 = 1 + \\frac{2 v_0^2 y_T}{g x_T^2}$$
-          <p>Toplam formülünden $\\tan(\\theta_1 + \\theta_2) = \\frac{u_1 + u_2}{1 - u_1 u_2} = -\\frac{x_T}{y_T} = -\\frac{60}{20} = -3$ elde edilir. Buradan $\\theta_1 + \\theta_2 = 180^\\circ - \\arctan(3) \\approx \\mathbf{108.43^\\circ}$ bulunur.</p>
-        `
+        code: 'DENEME-02',
+        title: 'Elektromanyetizma, Dielektrikler & Optik',
+        subtitle: '2025 Soru 4-5, 2024 Soru 4-5 & 2022 Soru 5 Referanslı Deneme',
+        durationMin: 240,
+        totalPoints: 68,
+        questions: [
+          {
+            no: 1, diagramKey: '2-1', title: 'İki Katmanlı Dielektrik Kondansatör ve Sanal İş Kuvveti', points: 18, topic: 'Elektromanyetizma / Elektrostatik',
+            stem: 'Kenar uzunluğu $L$ olan iki özdeş kare iletken plaka aralarında $h$ mesafe olacak şekilde paralel yerleştirilmiş ve sabit $V$ gerilim kaynağına bağlanmıştır. Plakalar arasındaki hacmin sol yarısı boşluk ($\\epsilon_0$), sağ yarısı ise kalınlıkları $h/2$ olan $\\epsilon_1$ ve $\\epsilon_2$ bağıl geçirgenlikli iki seri dielektrik katmanla doldurulmuştur.',
+            parts: [
+              { label: 'a)', text: 'Sistemin eşdeğer sığasını $C_{\\text{eş}}$ bulunuz.', sol: 'Sol yarı ve sağ yarı paralel bağlı iki kondansatördür: $$C_{\\text{eş}} = \\frac{\\epsilon_0 L^2}{2h}\\left(1 + \\frac{2\\epsilon_1\\epsilon_2}{\\epsilon_1 + \\epsilon_2}\\right)$$' },
+              { label: 'b)', text: 'Üst plakaya etki eden düşey elektrostatik çekim kuvvetini $V, L, h, \\epsilon_0, \\epsilon_1, \\epsilon_2$ cinsinden bulunuz.', sol: 'Sabit voltaj altında $F_y = \\frac{1}{2}V^2 \\left|\\frac{\\partial C_{\\text{eş}}}{\\partial h}\\right|$ sanal iş ilkesinden: $$F = \\frac{\\epsilon_0 L^2 V^2}{4h^2}\\left(1 + \\frac{2\\epsilon_1\\epsilon_2}{\\epsilon_1 + \\epsilon_2}\\right)$$' }
+            ]
+          },
+          {
+            no: 2, diagramKey: '2-2', title: 'İletken Küre Oyuğu İçindeki Noktasal Yükün Dinamiği', points: 18, topic: 'Elektromanyetizma / Görüntü Yükler',
+            stem: 'Topraklanmış sonsuz büyük bir iletken blok içerisine $R$ yarıçaplı küresel bir boşluk oyulmuştur. Kütleçekiminin ihmal edildiği ortamda $m$ kütleli, $+q$ yüklü noktasal bir parçacık boşluğun merkezinden $x$ ($x < R$) kadar uzağa yerleştirilmiştir.',
+            parts: [
+              { label: 'a)', text: 'Görüntü yükler yöntemini kullanarak $+q$ yüküne etki eden elektrostatik kuvveti $q, x, R$ ve $\\epsilon_0$ cinsinden bulunuz.', sol: 'Merkezden $x\' = R^2/x$ uzaklıkta $q\' = -q(R/x)$ görüntü yükü oluşur. Çekici kuvvet: $$F(x) = \\frac{q^2 R x}{4\\pi\\epsilon_0 (R^2 - x^2)^2}$$' },
+              { label: 'b)', text: 'Yük merkezden $x = R/3$ konumundayken serbest bırakılırsa $x = 2R/3$ noktasından geçerken sahip olduğu hızı bulunuz.', sol: 'Potansiyel enerji farkı ve enerji korunumundan: $$v = \\sqrt{\\frac{27 q^2}{160\\pi\\epsilon_0 m R}}$$' }
+            ]
+          },
+          {
+            no: 3, diagramKey: '2-3', title: 'Eş Merkezli Akım Halkalarının Manyetik Etkileşimi', points: 16, topic: 'Elektromanyetizma / Manyetik Tork',
+            stem: '$I_1$ akımı taşıyan $b$ yarıçaplı $M$ kütleli ince iletken bir halkanın merkezine, $a$ ($a \\ll b$) yarıçaplı, $m$ kütleli ve $I_2$ akımı taşıyan küçük bir halka yerleştirilmiştir. Başlangıçta halkaların düzlemleri birbirine diktir ($90^\\circ$).',
+            parts: [
+              { label: 'a)', text: 'Halkaların düzlemleri çakıştığı anda büyük halkanın açısal hızı $\\Omega$ ile küçük halkanın açısal hızı $\\omega$ arasındaki oranı bulunuz.', sol: 'Açısal momentum korunumundan $I_M \\Omega = I_m \\omega \\implies \\frac{\\omega}{\\Omega} = \\frac{Mb^2}{ma^2}$.' },
+              { label: 'b)', text: 'Küçük halkanın ulaşabileceği maksimum açısal hızı $\\omega_{\\max}$ hesaplayınız.', sol: 'Manyetik potansiyel enerji değişimi $\\Delta U = \\frac{\\mu_0 \\pi a^2 I_1 I_2}{2b}$ kinetik enerjiye dönüşür: $$\\omega_{\\max} = \\sqrt{\\frac{2\\mu_0 \\pi I_1 I_2 M b}{m(Mb^2 + ma^2)}}$$' }
+            ]
+          },
+          {
+            no: 4, diagramKey: '2-4', title: 'Dispersiyonlu Birleşik Prizma Sistemi', points: 16, topic: 'Optik / Kırılma & Dispersiyon',
+            stem: '$ABC$ eşkenar üçgen prizması ile $ACD$ dik üçgen prizması $AC$ yüzeyleri çakışacak biçimde birleştirilmiştir ($AD \\parallel BC$). Kırıcılık indisleri $n_1(\\lambda) = 1.2 + \\frac{1.2\\times 10^5}{\\lambda^2}$ ve $n_2(\\lambda) = 1.4 + \\frac{4.0\\times 10^4}{\\lambda^2}$ verilmiştir.',
+            parts: [
+              { label: 'a)', text: '$AC$ arayüzeyinden sapmadan geçiş için gereken kritik $\\lambda_0$ dalga boyunu bulunuz.', sol: '$n_1(\\lambda_0) = n_2(\\lambda_0) \\implies \\lambda_0 = \\sqrt{4\\times 10^5} \\approx 632.5\\,\\text{nm}$.' },
+              { label: 'b)', text: '$\\lambda_0$ dalga boylu ışık için minimum sapma açısı $\\delta_{\\min}$ kaç derecedir?', sol: '$n(\\lambda_0) = 1.5$ ve $A = 30^\\circ$ için $\\delta_{\\min} = 2\\arcsin(1.5\\sin 15^\\circ) - 30^\\circ \\approx 15.68^\\circ$.' }
+            ]
+          }
+        ]
       },
       {
         id: 3,
-        badge: 'TÜBİTAK 2. Aşama',
-        difficulty: 'Orta',
-        diffColor: 'sky',
-        title: 'Eğrilik Yarıçapı ve Normal İvme Oranı',
-        mode: 'inclined',
-        preset: { v0: 50, theta: 60, beta: 0, g: 10 },
-        question:
-          'Yatay düzlemden $\\theta = 60^\\circ$ açıyla atılan bir cismin fırlatıldığı andaki yörünge eğrilik yarıçapı $R_0$'
-          + ' ile yörüngenin en tepe noktasındaki eğrilik yarıçapı $R_{\\text{tepe}}$ arasındaki oran $R_0 / R_{\\text{tepe}}$ nedir?',
-        hint:
-          'Eğrilik yarıçapı $R = v^2 / a_n$ formülüyle verilir. Atış anında merkezcil ivme $a_{n,0} = g\\cos\\theta$, tepe noktasında ise $a_{n,\\text{tepe}} = g$ değerine eşittir.',
-        solution: `
-          <p>Atış anında hız $v_0$, merkezcil ivme $a_{n,0} = g \\cos 60^\\circ$ olduğundan:</p>
-          $$R_0 = \\frac{v_0^2}{g \\cos 60^\\circ}$$
-          <p>Tepe noktasında hız yalnızca yatay bileşenden oluşur ($v_{\\text{tepe}} = v_0 \\cos 60^\\circ$) ve yerçekimi tamamen yörüngeye diktir ($a_{n,\\text{tepe}} = g$):</p>
-          $$R_{\\text{tepe}} = \\frac{(v_0 \\cos 60^\\circ)^2}{g} = \\frac{v_0^2 \\cos^2 60^\\circ}{g}$$
-          <p>İki ifade oranlanırsa: $\\frac{R_0}{R_{\\text{tepe}}} = \\frac{1}{\\cos^3 60^\\circ} = \\frac{1}{(1/2)^3} = \\mathbf{8}$ bulunur.</p>
-        `
+        code: 'DENEME-03',
+        title: 'Termodinamik, İstatistiksel Fizik & Akışkanlar',
+        subtitle: '2025 Soru 6-7, 2024 Soru 1-6 & 2018 Soru 3 Referanslı Deneme',
+        durationMin: 240,
+        totalPoints: 65,
+        questions: [
+          {
+            no: 1, diagramKey: '3-1', title: 'Entropi-Sıcaklık (S-T) Diyagramında İç İçe Dikdörtgen Çevrimler', points: 16, topic: 'Termodinamik / Çevrim Verimi',
+            stem: 'Bir mol tek atomlu ideal gaz $S-T$ diyagramında iki dikdörtgen çevrime sokulmaktadır. Büyük çevrim $(T_1, T_2)$ aralığında, iç çevrim ise $(T_m, T_2)$ aralığında çalışmaktadır ($T_m = \\frac{T_1 + T_2}{2}$).',
+            parts: [
+              { label: 'a)', text: 'Büyük çevrimin ısıl verimi $\\eta_1$ ile küçük iç çevrimin ısıl verimi $\\eta_2$ arasındaki oranı ($\\eta_1 / \\eta_2$) bulunuz.', sol: '$\\eta_1 = 1 - \\frac{T_1}{T_2}$ ve $\\eta_2 = 1 - \\frac{T_m}{T_2} = \\frac{T_2 - T_1}{2T_2}$ olduğundan $\\frac{\\eta_1}{\\eta_2} = 2$.' }
+            ]
+          },
+          {
+            no: 2, diagramKey: '3-2', title: 'İzotermal Piston Sıkıştırması ve Serbest Genleşme İşi', points: 15, topic: 'Termodinamik / İş ve Entropi',
+            stem: 'Yatay duran kapalı bir silindir, sürtünmesiz ve sızdırmasız bir pistonla her biri $V_0$ hacimli ve $P_0$ basınçlı iki eşit bölmeye ayrılmıştır. Sistem $T_0$ sıcaklığındaki büyük bir ısı banyosuyla dengededir.',
+            parts: [
+              { label: 'a)', text: 'Piston kuasi-statik ve izotermal olarak sağa itilerek sağ bölmenin hacmi $V_0/2$ değerine düşürülürse dış kuvvetin yapması gereken minimum işi bulunuz.', sol: '$$W_{\\text{dış}} = P_0 V_0 \\ln 2 - P_0 V_0 \\ln\\left(\\frac{3}{2}\\right) = P_0 V_0 \\ln\\left(\\frac{4}{3}\\right)$$' },
+              { label: 'b)', text: 'Bu işlem sırasında evrenin toplam entropi değişimi $\\Delta S_{\\text{evren}}$ nedir?', sol: 'Süreç tersinir ve izotermal olduğu için $\\Delta S_{\\text{evren}} = 0$ olur.' }
+            ]
+          },
+          {
+            no: 3, diagramKey: '3-3', title: 'Üç Enerji Seviyeli Boltzmann Gazı ve Kritik Sıcaklık', points: 16, topic: 'İstatistiksel Fizik / Boltzmann Dağılımı',
+            stem: '$N$ ($N \\gg 1$) adet parçacıktan oluşan bir sistemde parçacıklar yalnızca $E_1 = 0$, $E_2 = 5\\varepsilon$ ve $E_3 = 50\\varepsilon$ enerji seviyelerinde bulunabilmektedir.',
+            parts: [
+              { label: 'a)', text: '$T$ mutlak sıcaklığında sistemin ortalama toplam enerjisini yazınız.', sol: '$$\\langle E \\rangle = N \\varepsilon \\frac{5 e^{-5\\varepsilon/k_B T} + 50 e^{-50\\varepsilon/k_B T}}{1 + e^{-5\\varepsilon/k_B T} + e^{-50\\varepsilon/k_B T}}$$' },
+              { label: 'b)', text: 'En üst enerji seviyesindeki ($E_3$) ortalama parçacık sayısının 1\'den küçük kalmasını garanti eden maksimum $T_c$ kritik sıcaklığını bulunuz.', sol: '$$T_c = \\frac{50\\varepsilon}{k_B \\ln N}$$' }
+            ]
+          },
+          {
+            no: 4, diagramKey: '3-4', title: 'Rüzgar Türbini Akış Tüpü ve Betz Verim Limiti', points: 18, topic: 'Akışkanlar Mekaniği / Bernoulli & Momentum',
+            stem: '$\\rho$ yoğunluklu sıkıştırılamaz hava $v_1$ hızıyla $S$ süpürme alanlı rüzgar türbinine yaklaşmaktadır. Türbin düzleminde hız $v = (1-a)v_1$ ($0 < a < 1$) ve uzak akış izinde hız $v_4$ olmaktadır.',
+            parts: [
+              { label: 'a)', text: 'Bernoulli denklemi ve momentum teoremini kullanarak $v_4 / v_1$ oranını $a$ cinsinden türetiniz.', sol: '$v = \\frac{v_1 + v_4}{2} = (1-a)v_1 \\implies \\frac{v_4}{v_1} = 1 - 2a$.' },
+              { label: 'b)', text: 'Türbinin havadan çekebileceği maksimum teorik güç verimini hesaplayınız.', sol: '$a = 1/3$ için Betz limiti: $$\\eta_{\\max} = 4\\left(\\frac{1}{3}\\right)\\left(\\frac{2}{3}\\right)^2 = \\frac{16}{27} \\approx \\mathbf{\\%59.26}$$' }
+            ]
+          }
+        ]
       },
       {
         id: 4,
-        badge: 'TÜBİTAK 1. Aşama',
-        difficulty: 'Orta',
-        diffColor: 'sky',
-        title: 'Esnek Olmayan Sekme ve Sonsuz Yol',
-        mode: 'bounce',
-        preset: { v0: 25, theta: 53.13, restitution: 0.6, bounceBeta: 0, g: 10 },
-        question:
-          'Yatay zeminden $v_0 = 25\\,\\text{m/s}$ hız ve $\\sin\\theta = 0.8$ ($\\theta \\approx 53.13^\\circ$) açıyla fırlatılan elastik bir top, zeminle çarpışma katsayısı $e = 0.6$ olacak şekilde ardışık sekmeler yapmaktadır ($g = 10\\,\\text{m/s}^2$). Top tamamen durana kadar yatayda toplam kaç metre yol alır?',
-        hint:
-          'İlk sekme menzili $x_1 = \\frac{2 v_{0x} v_{0y}}{g}$ değerini hesaplayın ve sonsuz geometrik seri toplamı $X_{\\text{toplam}} = \\frac{x_1}{1 - e}$ bağıntısını uygulayın.',
-        solution: `
-          <p>Başlangıç hız bileşenleri: $v_{0x} = 25 \\times 0.6 = 15\\,\\text{m/s}$ ve $v_{0y} = 25 \\times 0.8 = 20\\,\\text{m/s}$.</p>
-          <p>İlk sekmenin uçuş süresi ve yatay menzili:</p>
-          $$t_1 = \\frac{2 v_{0y}}{g} = \\frac{2 \\times 20}{10} = 4\\,\\text{s}, \\qquad x_1 = v_{0x} t_1 = 15 \\times 4 = 60\\,\\text{m}$$
-          <p>Her sekmede yatay menzil $e = 0.6$ oranında azaldığından toplam yatay yol:</p>
-          $$X_{\\text{toplam}} = \\frac{x_1}{1 - e} = \\frac{60}{1 - 0.6} = \\mathbf{150\\,\\text{m}}$$
-        `
+        code: 'DENEME-04',
+        title: 'Tam Simülasyon — 6 Soruluk Karma 2. Aşama Sınavı',
+        subtitle: 'Gerçek Sınav Puanlaması (100 Puan) ve Karma Konu Dağılımı',
+        durationMin: 240,
+        totalPoints: 100,
+        questions: [
+          {
+            no: 1, diagramKey: '4-1', title: 'Buz Yüzeyde Kayan L-Çubuğu ve İtme Dinamiği', points: 18, topic: 'Mekanik / Katı Cisim Dinamiği',
+            stem: 'Sürtünmesiz yatay buz düzlemi üzerinde duran $m$ kütleli $d$ uzunluklu iki özdeş çubuk $B$ noktasından sürtünmesiz menteşe ile $90^\\circ$ açı yapacak biçimde birleştirilmiştir. $AB$ çubuğunun serbest ucuna ($A$), çubuğa dik doğrultuda anlık bir $I$ itmesi uygulanıyor.',
+            parts: [
+              { label: 'a)', text: 'İtme uygulandığı anda sistemin kütle merkezi hızını ve açısal tepkisini analiz ediniz.', sol: 'Kütle merkezi hızı $v_{KM} = \\frac{I}{2m}$. Menteşedeki iç itme bileşenleri ve açısal momentum korunumu ($I \\cdot \\frac{d}{2} = I_{\\text{sistem}}\\omega$) çözüldüğünde sistemin anlık açısal hızı bulunur.' }
+            ]
+          },
+          {
+            no: 2, diagramKey: '4-2', title: 'Yüklü Konik Kabuk ve Eksenel Potansiyel', points: 16, topic: 'Elektromanyetizma / Potansiyel',
+            stem: 'Taban yarıçapı $R$ ve yüksekliği $H$ olan yalıtkan bir koninin yan yüzeyi $\\sigma$ sabit yüzeysel yük yoğunluğu ile yüklenmiştir.',
+            parts: [
+              { label: 'a)', text: 'Koninin tepe noktasındaki elektrostatik potansiyeli $V_{\\text{tepe}}$ hesaplayınız.', sol: '$$V_{\\text{tepe}} = \\int_0^L \\frac{\\sigma (2\\pi r \\sin\\alpha)\\,dr}{4\\pi\\epsilon_0 r} = \\frac{\\sigma R}{2\\epsilon_0}$$' }
+            ]
+          },
+          {
+            no: 3, diagramKey: '4-3', title: 'Politrofik Süreçli İdeal Gaz Çevrimi', points: 18, topic: 'Termodinamik / Molar Isı Sığası',
+            stem: 'Bir mol tek atomlu ideal gaz $1 \\to 2$ izobarik ($P_0, V_0 \\to P_0, 3V_0$), $2 \\to 3$ sabit molar ısı sığalı ($C = R$) genleşme ve $3 \\to 1$ izotermal sıkışma süreçlerinden geçmektedir.',
+            parts: [
+              { label: 'a)', text: '$2 \\to 3$ sürecinde basınç ile hacim arasındaki ilişkiyi ($P V^n = \\text{sbt}$) bulunuz.', sol: '$$R = \\frac{3}{2}R + \\frac{R}{1 - n} \\implies n = 3 \\quad (PV^3 = \\text{sbt})$$' }
+            ]
+          },
+          {
+            no: 4, diagramKey: '4-4', title: 'Radyal Değişken Kırıcılık İndisli Ortamda Işın Yörüngesi', points: 16, topic: 'Optik / Snell Yasası Genellemesi',
+            stem: 'Küresel simetrik bir atmosfer tabakasında kırıcılık indisi merkezden $r$ uzaklığına bağlı olarak $n(r) = n_0 \\sqrt{2 - (r/R)^2}$ olarak değişmektedir ($r \\le R$).',
+            parts: [
+              { label: 'a)', text: '$r = R$ yüzeyine normalle $45^\\circ$ açı yaparak giren bir ışık ışınının merkeze en fazla ne kadar yaklaşabileceğini ($r_{\\min}$) bulunuz.', sol: 'Bouguer yasasından $n(r) r \\sin\\theta = \\text{sbt}$ uygulanırsa: $$r_{\\min} = R\\sqrt{1 - \\frac{\\sqrt{2}}{2}}$$' }
+            ]
+          },
+          {
+            no: 5, diagramKey: '4-5', title: 'Manyetik Ray Üzerinde İvme ve Limit Hız', points: 16, topic: 'Elektromanyetizma / Faraday İndüksiyonu',
+            stem: 'Aralarında $L$ mesafe bulunan sürtünmesiz paralel iletken raylar bir uçtan $R$ direnci ile birleştirilmiş ve düzgün $\\vec{B}$ dik manyetik alanına konmuştur. Raylar üzerindeki $m$ kütleli iletken çubuğa sabit $F_0$ kuvveti uygulanmaktadır.',
+            parts: [
+              { label: 'a)', text: 'Çubuğun hızının zamana bağlı ifadesini $v(t)$ bulunuz ve $t \\to \\infty$ iken $R$ direncinde harcanan gücü hesaplayınız.', sol: '$$v(t) = \\frac{F_0 R}{B^2 L^2}\\left(1 - e^{-t/\\tau}\\right), \\qquad P_\\infty = \\frac{F_0^2 R}{B^2 L^2}$$' }
+            ]
+          },
+          {
+            no: 6, diagramKey: '4-6', title: 'Elastik Kablo ve Poisson Oranı Hacim Analizi', points: 16, topic: 'Mekanik / Elastisite & Süreklilik',
+            stem: 'Kesit alanı $A_0$, boyu $L_0$, Young modülü $E$ ve Poisson oranı $\\mu$ olan elastik silindirik bir telin ucuna $m$ kütlesi asılarak küçük düşey salınımlar yaptırılmaktadır.',
+            parts: [
+              { label: 'a)', text: 'Tel $\\Delta L$ kadar uzadığında hacmindeki bağıl değişimi ($\\Delta V / V_0$) $\\mu$ ve $\\epsilon = \\Delta L / L_0$ cinsinden birinci mertebeden bulunuz.', sol: '$$\\frac{\\Delta V}{V_0} = 2\\frac{\\Delta r}{r_0} + \\frac{\\Delta L}{L_0} = (1 - 2\\mu)\\epsilon$$' }
+            ]
+          }
+        ]
       },
       {
         id: 5,
-        badge: 'TÜBİTAK 2. Aşama',
-        difficulty: 'İleri',
-        diffColor: 'rose',
-        title: 'Eğik Düzlemde Maksimum Menzil ve Hız Vektörleri Ortogonalliği',
-        mode: 'inclined',
-        preset: { v0: 36, theta: 60, beta: 30, g: 10 },
-        question:
-          'Eğim açısı $\\beta = 30^\\circ$ olan eğik düzlemden yukarı doğru maksimum menzile ulaşacak açıyla ($\\theta_{\\text{opt}}$) $v_0 = 36\\,\\text{m/s}$ hızla fırlatılan bir parçacığın ($g = 10\\,\\text{m/s}^2$), eğik düzleme çarptığı andaki hız büyüklüğü $v_{\\text{son}}$ kaç $\\text{m/s}$\'dir?',
-        hint:
-          'Maksimum menzil koşulunda ($\\theta_{\\text{opt}} = 45^\\circ + \\beta/2$) ilk hız vektörü $\\vec{v}_0$ ile son hız vektörü $\\vec{v}_{\\text{son}}$ birbirine diktir ($\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$). Ayrıca yatay hız bileşeni hareket boyunca korunur: $v_{\\text{son}} \\cos\\phi = v_0 \\cos\\theta_{\\text{opt}}$.',
-        solution: `
-          <p>Maksimum menzil için optimal atış açısı: $\\theta_{\\text{opt}} = 45^\\circ + \\frac{30^\\circ}{2} = 60^\\circ$.</p>
-          <p>Olimpiyat teoremine göre maksimum menzil anında $\\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$ olduğundan, son hız vektörü yatayla aşağı doğru $\\phi = 90^\\circ - 60^\\circ = 30^\\circ$ açı yapar.</p>
-          <p>Yatay doğrultuda ivme sıfır olduğundan yatay hız bileşeni korunur:</p>
-          $$v_{\\text{son}} \\cos 30^\\circ = v_0 \\cos 60^\\circ \\implies v_{\\text{son}} = v_0 \\tan 30^\\circ = \\frac{36}{\\sqrt{3}} = \\mathbf{12\\sqrt{3}\\,\\text{m/s}} \\approx \\mathbf{20.78\\,\\text{m/s}}$$
-        `
-      },
-      {
-        id: 6,
-        badge: 'IPhO Teorik',
-        difficulty: 'İleri',
-        diffColor: 'rose',
-        title: 'Yüksek Bir Duvarın Üzerinden Minimum Hızla Atlama',
-        mode: 'envelope',
-        preset: { v0: 25, theta: 58.28, targetX: 40, targetY: 11.25, g: 10 },
-        question:
-          'Yatay düzlemde orijinden $x_T = 40\\,\\text{m}$ uzaklıkta ve yüksekliği $y_T = 11.25\\,\\text{m}$ olan ince bir duvarın üzerinden bir topu geçirebilmek için gereken <strong>minimum</strong> ilk hız $v_{0,\\min}$ kaç $\\text{m/s}$\'dir ($g = 10\\,\\text{m/s}^2$)?',
-        hint:
-          'Duvarın tepe noktası $(x_T, y_T)$, minimum $v_0$ hızı için tam olarak <strong>Güvenlik Parabolü</strong> üzerinde yer almalıdır: $y_T = \\frac{v_{0,\\min}^2}{2g} - \\frac{g x_T^2}{2 v_{0,\\min}^2}$.',
-        solution: `
-          <p>Minimum hız sınırında $(x_T, y_T)$ noktası zarf eğrisinin üzerinde bulunur:</p>
-          $$y_T = \\frac{v_0^2}{2g} - \\frac{g x_T^2}{2 v_0^2} \\implies \\left(\\frac{v_0^2}{g}\\right)^2 - 2 y_T \\left(\\frac{v_0^2}{g}\\right) - x_T^2 = 0$$
-          <p>$R_0 = v_0^2 / g$ için pozitif kök çözülürse:</p>
-          $$\\frac{v_{0,\\min}^2}{g} = y_T + \\sqrt{x_T^2 + y_T^2}$$
-          <p>Verilen değerler yerine konursa ($\\sqrt{40^2 + 11.25^2} = \\sqrt{1600 + 126.5625} = 41.55\\,\\text{m}$):</p>
-          $$v_{0,\\min} = \\sqrt{10 \\times (11.25 + 41.55)} = \\sqrt{528} \\approx \\mathbf{22.98\\,\\text{m/s}}$$
-        `
-      },
-      {
-        id: 7,
-        badge: 'EuPhO Analitik',
-        difficulty: 'Çok İleri',
-        diffColor: 'violet',
-        title: 'Doğrusal Hava Direncinde Asimptotik Yatay Limit',
-        mode: 'drag',
-        preset: { v0: 40, theta: 60, mass: 2.0, b: 1.0, c: 0.001, g: 10 },
-        question:
-          'Kütlesi $m = 2\\,\\text{kg}$ olan bir cisim, doğrusal hava direnci $\\vec{F}_d = -b\\vec{v}$ ($b = 1\\,\\text{kg/s}$) etkisinde $v_0 = 40\\,\\text{m/s}$ hız ve $\\theta = 60^\\circ$ açıyla fırlatılıyor. Çok yüksek bir uçurumun kenarından atıldığı varsayılırsa ($t \\to \\infty$), cismin yatayda alabileceği <strong>asimptotik maksimum mesafe</strong> $x_\\infty$ kaç metredir?',
-        hint:
-          'Yatay hareket denklemi $m \\frac{dv_x}{dt} = -b v_x$ integrali alındığında $v_x(t) = v_{0x} e^{-(b/m)t}$ bulunur. Konum için $x(t) = \\int_0^t v_x(\\tau)\\,d\\tau$ integralinde $t \\to \\infty$ limitini alın.',
-        solution: `
-          <p>Yatay eksende Newton'un ikinci yasası:</p>
-          $$m \\frac{dv_x}{dt} = -b v_x \\implies v_x(t) = (v_0 \\cos\\theta) e^{-(b/m)t}$$
-          <p>Zamanla yatay yer değiştirme integralinden asimptotik sınır:</p>
-          $$x(t) = \\int_0^t v_0 \\cos\\theta \\, e^{-(b/m)\\tau}\\,d\\tau = \\frac{m v_0 \\cos\\theta}{b} \\left(1 - e^{-(b/m)t}\\right)$$
-          <p>$t \\to \\infty$ limitinde cisim tamamen düşey terminal hıza ulaşır ve yatay ilerleme durur:</p>
-          $$x_\\infty = \\frac{m v_0 \\cos\\theta}{b} = \\frac{2 \\times 40 \\times \\cos 60^\\circ}{1} = \\mathbf{40\\,\\text{m}}$$
-        `
-      },
-      {
-        id: 8,
-        badge: 'IPhO Seçme',
-        difficulty: 'Çok İleri',
-        diffColor: 'violet',
-        title: 'Eğik Düzlemde Tam Esnek Sekmeler ve Ardışık Menzil Oranı',
-        mode: 'bounce',
-        preset: { v0: 20, theta: 60, restitution: 1.0, bounceBeta: 30, g: 10 },
-        question:
-          'Eğim açısı $\\beta = 30^\\circ$ olan sürtünmesiz bir eğik düzlemin tepe noktasından, düzleme <strong>dik</strong> olarak ($\\theta = 90^\\circ - \\beta = 60^\\circ$) $v_0 = 20\\,\\text{m/s}$ hızla fırlatılan bir top düzlemle tam esnek ($e = 1$) çarpışmalar yaparak aşağı doğru sekmektedir. Topun 1. sekme mesafesi $x\'_1$ ile 3. sekme mesafesi $x\'_3$ arasındaki oran $x\'_3 / x\'_1$ kaçtır?',
-        hint:
-          'Döndürülmüş eksenlerde ($x\', y\'$) ilk atış düzleme dik olduğundan $v_{0x\'} = 0$ ve uçuş süresi her sekmede aynıdır ($T = \\frac{2 v_0}{g \\cos\\beta}$). $n$. sekme başında düzleme paralel hız $v_{x\',n} = (n - 1) g \\sin\\beta \\cdot T$ olur.',
-        solution: `
-          <p>Tam esnek çarpışmada ($e = 1$) düzleme dik hız bileşeni her sekmede korunur ($v_{y\'} = v_0$), bu nedenle her sekmenin uçuş süresi eşittir: $T = \\frac{2 v_0}{g \\cos\\beta}$.</p>
-          <p>$n$. sekmenin başlangıcında düzleme paralel hız $v_{x\',n} = (n-1)(g \\sin\\beta) T$ olduğundan, $n$. sekmede alınan eğik düzlem mesafesi:</p>
-          $$x'_n = v_{x',n} T + \\frac{1}{2}(g \\sin\\beta) T^2 = \\left[(n - 1) + \\frac{1}{2}\\right] g \\sin\\beta \\, T^2 = (2n - 1) \\left(\\frac{1}{2} g \\sin\\beta \\, T^2\\right)$$
-          <p>Bu ifade ünlü Galileo tek sayılar kuralını verir ($x'_1 : x'_2 : x'_3 = 1 : 3 : 5$). Dolayısıyla:</p>
-          $$\\frac{x'_3}{x'_1} = 2(3) - 1 = \\mathbf{5}$$
-        `
+        code: 'DENEME-05',
+        title: 'İleri Olimpiyat Konuları — Saçılma, Hall Etkisi & Adyabatik Değişmezler',
+        subtitle: '2022 Soru 6, 2021 Soru 6, 2022 Uğur Böceği & 2018 Soru 1 Referanslı Deneme',
+        durationMin: 240,
+        totalPoints: 76,
+        questions: [
+          {
+            no: 1, diagramKey: '5-1', title: 'Sabit Sert Küreden Esnek Saçılma ve Diferansiyel Kesit Alanı', points: 20, topic: 'Mekanik / Saçılma Teorisi',
+            stem: '$R$ yarıçaplı sabit ve sürtünmesiz sert bir küreye doğru $J$ akı yoğunluğu ile paralel hareket eden noktasal parçacık demeti gönderilmektedir. Nişan alma parametresi $b$ olan parçacıklar küreyle tam esnek çarpışarak $\\theta$ açısıyla saçılmaktadır.',
+            parts: [
+              { label: 'a)', text: 'Nişan alma parametresi $b$ ile saçılma açısı $\\theta$ arasındaki ilişkiyi bulunuz.', sol: '$$b(\\theta) = R \\cos\\left(\\frac{\\theta}{2}\\right)$$' },
+              { label: 'b)', text: 'Birim katı açı başına diferansiyel saçılma kesitini ($\\frac{d\\sigma}{d\\Omega}$) hesaplayınız.', sol: '$$\\frac{d\\sigma}{d\\Omega} = \\frac{R^2}{4}$$' }
+            ]
+          },
+          {
+            no: 2, diagramKey: '5-2', title: 'İki Taşıyıcılı İletkende Hall Etkisi ve Manyetorezistans', points: 20, topic: 'Elektromanyetizma / Katıhal Fiziği',
+            stem: 'Bir yarıiletken şeritte birim hacimdeki yoğunlukları eşit ve $n$ olan, ancak mobiliteleri farklı ($\\mu_1 = \\mu$ ve $\\mu_2 = 3\\mu$) iki tür elektron bulunmaktadır. Şerit boyunca $E_x$ elektrik alanı ve dik doğrultuda zayıf $B_z$ manyetik alanı uygulanmaktadır.',
+            parts: [
+              { label: 'a)', text: 'Denge durumunda $y$ doğrultusunda net akım sıfır ($J_y = 0$) olduğunda oluşan enine Hall elektrik alanını $E_y$ bulunuz.', sol: '$$(\\mu + 3\\mu) E_y = (\\mu^2 + 9\\mu^2) B_z E_x \\implies E_y = \\frac{5}{2} \\mu B_z E_x$$' }
+            ]
+          },
+          {
+            no: 3, diagramKey: '5-3', title: 'Yavaş Hareket Eden Kütleli Fiziksel Sarkaçta Adyabatik Değişmez', points: 18, topic: 'Mekanik / Adyabatik Değişmezler',
+            stem: '$M$ kütleli, $L$ boyunda homojen bir çubuk üst ucundan menteşelenmiştir. Çubuk üzerinde bulunan $M/2$ kütleli bir robot, menteşeden başlayarak çubuğun alt ucuna doğru çok yavaş ($v \\ll \\sqrt{gL}$) sabit hızla inmektedir.',
+            parts: [
+              { label: 'a)', text: 'Robot menteşeden $x$ uzaklığındayken sistemin küçük salınımlarının açısal frekansı $\\omega(x)$ nedir?', sol: '$$\\omega(x) = \\sqrt{\\frac{3g(L + x)}{2L^2 + 3x^2}}$$' },
+              { label: 'b)', text: 'Başlangıçta ($x=0$) salınım genliği $\\theta_i$ ise, robot çubuğun en alt ucuna ($x=L$) ulaştığında salınım genliği $\\theta_f$ kaç $\\theta_i$ olur?', sol: 'Adyabatik değişmez $E/\\omega = \\text{sbt}$ koşulundan: $$\\frac{\\theta_f}{\\theta_i} = \\left(\\frac{1}{5}\\right)^{1/4} \\approx 0.669$$' }
+            ]
+          },
+          {
+            no: 4, diagramKey: '5-4', title: 'Gaz Ortamında Elektriksel Delinme ve Paschen Yasası', points: 18, topic: 'Elektromanyetizma / Plazma & İyonizasyon',
+            stem: 'Aralarında $d$ mesafe bulunan paralel iki elektrot arasına $V$ gerilimi uygulanmıştır. Katottan kopan elektronların gaz molekülleriyle çarpışarak oluşturduğu çığ etkisi Townsend\'in birinci ($\\alpha = A P e^{-BP/E}$) ve ikinci ($\\gamma$) iyonizasyon katsayıları ile modellenmektedir.',
+            parts: [
+              { label: 'a)', text: 'Anota ulaşan akımın sonsuza ıraksadığı elektriksel delinme kriterini ve minimum delinme gerilimini ($V_{\\min}$) $A, B$ ve $\\gamma$ cinsinden türetiniz.', sol: '$$V_{\\min} = \\frac{e B}{A} \\ln\\left(1 + \\frac{1}{\\gamma}\\right)$$' }
+            ]
+          }
+        ]
       }
     ];
+
+    function renderExamsPage() {
+      const grid = document.getElementById('exam-selector-grid');
+      grid.innerHTML = SECOND_STAGE_EXAMS.map((ex, idx) => {
+        const active = idx === state.activeExamIdx;
+        return `
+          <button data-exam-idx="${idx}" class="exam-select-card text-left p-3.5 rounded-2xl border transition-all ${
+            active
+              ? 'bg-amber-500/15 border-amber-500 shadow-md'
+              : 'bg-white dark:bg-lab-panel border-slate-200 dark:border-lab-border hover:border-sky-400'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono font-bold ${active ? 'text-amber-400' : 'text-sky-400'}">${ex.code}</span>
+              <span class="text-[11px] text-slate-400">${ex.questions.length} Soru • ${ex.totalPoints} Puan</span>
+            </div>
+            <div class="font-bold text-sm mt-1 text-slate-800 dark:text-slate-100 line-clamp-1">${ex.title}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.exam-select-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeExamIdx = parseInt(btn.dataset.examIdx, 10);
+          renderExamsPage();
+        });
+      });
+
+      const exam = SECOND_STAGE_EXAMS[state.activeExamIdx];
+      document.getElementById('exam-meta-info').innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">${exam.code}: ${exam.title}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">${exam.subtitle} • Toplam Puan: <strong>${exam.totalPoints}</strong></p>
+      `;
+
+      const list = document.getElementById('exam-questions-list');
+      list.innerHTML = exam.questions.map((q, qIdx) => {
+        const svgMarkup = EXAM_DIAGRAMS[q.diagramKey] || '';
+        return `
+        <article class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-lab-border pb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-mono text-xs font-bold border border-sky-500/30">
+                SORU ${q.no} (${q.points} Puan)
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-lab-card text-slate-500 dark:text-slate-300">
+                ${q.topic}
+              </span>
+            </div>
+            <h4 class="text-base font-bold text-slate-800 dark:text-slate-100">${q.title}</h4>
+          </div>
+
+          <!-- Soru Metni + Teknik Fizik Diyagramı -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="${svgMarkup ? 'md:col-span-8' : 'md:col-span-12'}">
+              <p class="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">${q.stem}</p>
+            </div>
+            ${svgMarkup ? `
+              <div class="md:col-span-4 exam-diagram p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 flex flex-col items-center justify-center">
+                ${svgMarkup}
+                <span class="text-[10px] font-mono text-slate-400 mt-1">Şekil ${q.no}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="space-y-3">
+            ${q.parts.map((pt, pIdx) => `
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200 dark:border-lab-border space-y-2.5">
+                <div class="flex items-start justify-between gap-3">
+                  <p class="text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 leading-relaxed">
+                    <strong class="text-amber-400 font-mono mr-1.5">${pt.label}</strong> ${pt.text}
+                  </p>
+                  <button data-sol-target="sol-${qIdx}-${pIdx}" class="toggle-exam-part-sol shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 border border-emerald-500/30 text-xs font-semibold transition-all">
+                    Çözümü Göster
+                  </button>
+                </div>
+                <div id="sol-${qIdx}-${pIdx}" class="exam-sol-box hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 leading-relaxed space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">Analitik Çözüm (${pt.label})</div>
+                  ${pt.sol}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `}).join('');
+
+      list.querySelectorAll('.toggle-exam-part-sol').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.solTarget);
+          const isHidden = target.classList.toggle('hidden');
+          btn.textContent = isHidden ? 'Çözümü Göster' : 'Çözümü Gizle';
+        });
+      });
+
+      renderMath(list);
+    }
+
+    function updateTimerDisplay() {
+      const hrs = Math.floor(state.examSecondsLeft / 3600);
+      const mins = Math.floor((state.examSecondsLeft % 3600) / 60);
+      const secs = state.examSecondsLeft % 60;
+      document.getElementById('exam-timer-display').textContent =
+        `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
 
     function renderTheoryPanel() {
       const container = document.getElementById('theory-content');
@@ -1814,12 +1891,8 @@
         <div class="p-4 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200 dark:border-lab-border space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                ${prob.badge}
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${diffStyles[prob.diffColor] || diffStyles.sky}">
-                Zorluk: ${prob.difficulty}
-              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">${prob.badge}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${diffStyles[prob.diffColor] || diffStyles.sky}">Zorluk: ${prob.difficulty}</span>
             </div>
             <button id="btn-load-problem-sim" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
               <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
@@ -1851,20 +1924,12 @@
       lucide.createIcons();
       renderMath(container);
 
-      document.getElementById('toggle-hint-btn').addEventListener('click', () => {
-        document.getElementById('prob-hint-box').classList.toggle('hidden');
-      });
-
-      document.getElementById('toggle-sol-btn').addEventListener('click', () => {
-        document.getElementById('prob-sol-box').classList.toggle('hidden');
-      });
-
+      document.getElementById('toggle-hint-btn').addEventListener('click', () => document.getElementById('prob-hint-box').classList.toggle('hidden'));
+      document.getElementById('toggle-sol-btn').addEventListener('click', () => document.getElementById('prob-sol-box').classList.toggle('hidden'));
       document.getElementById('btn-load-problem-sim').addEventListener('click', () => {
         switchMode(prob.mode);
         Object.assign(state, prob.preset);
-        state.zoom = 1.0;
-        state.panX = 0;
-        state.panY = 0;
+        state.zoom = 1.0; state.panX = 0; state.panY = 0;
         syncSlidersFromState();
         recalculateSimulation(true);
         state.playing = true;
@@ -1884,14 +1949,9 @@
       }
     }
 
-    // --------------------------------------------------------------------------
-    // 6. KULLANICI ETKİLEŞİMİ VE KONTROL BAĞLANTILARI
-    // --------------------------------------------------------------------------
     function switchMode(newMode) {
       state.mode = newMode;
-      state.zoom = 1.0;
-      state.panX = 0;
-      state.panY = 0;
+      state.zoom = 1.0; state.panX = 0; state.panY = 0;
 
       document.querySelectorAll('.mode-btn').forEach((btn) => {
         const active = btn.dataset.mode === newMode;
@@ -1912,7 +1972,6 @@
         bounce: 'Mod 4: Esnek / Esnek Olmayan Sekme'
       };
       document.getElementById('canvas-mode-badge').textContent = titles[newMode];
-
       renderTheoryPanel();
       recalculateSimulation(true);
     }
@@ -1920,46 +1979,89 @@
     function syncSlidersFromState() {
       document.getElementById('param-v0').value = state.v0;
       document.getElementById('val-v0').textContent = `${state.v0.toFixed(1)} m/s`;
-
       document.getElementById('param-theta').value = state.theta;
       document.getElementById('val-theta').textContent = `${state.theta.toFixed(1)}°`;
-
       document.getElementById('param-g').value = state.g;
       document.getElementById('val-g').textContent = `${state.g.toFixed(2)} m/s²`;
-
       document.getElementById('param-beta').value = state.beta;
       document.getElementById('val-beta').textContent = `${state.beta >= 0 ? '+' : ''}${state.beta.toFixed(1)}°`;
-
       document.getElementById('param-tx').value = state.targetX;
       document.getElementById('val-tx').textContent = `${state.targetX.toFixed(1)} m`;
-
       document.getElementById('param-ty').value = state.targetY;
       document.getElementById('val-ty').textContent = `${state.targetY.toFixed(1)} m`;
-
       document.getElementById('param-mass').value = state.mass;
       document.getElementById('val-mass').textContent = `${state.mass.toFixed(2)} kg`;
-
       document.getElementById('param-b').value = state.b;
       document.getElementById('val-b').textContent = `${state.b.toFixed(2)} kg/s`;
-
       document.getElementById('param-c').value = state.c;
       document.getElementById('val-c').textContent = `${state.c.toFixed(3)} kg/m`;
-
       document.getElementById('param-e').value = state.restitution;
       document.getElementById('val-e').textContent = `${state.restitution.toFixed(2)}`;
-
       document.getElementById('param-bounce-beta').value = state.bounceBeta;
       document.getElementById('val-bounce-beta').textContent = `${state.bounceBeta.toFixed(1)}°`;
     }
 
     function bindControlListeners() {
-      document.querySelectorAll('.mode-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      const openExamsBtn = document.getElementById('open-exams-btn');
+      const backToSimBtn = document.getElementById('back-to-sim-btn');
+      const simView = document.getElementById('simulation-view');
+      const examsView = document.getElementById('exams-view');
+      const modeTabs = document.getElementById('mode-tabs');
+
+      openExamsBtn.addEventListener('click', () => {
+        simView.classList.add('hidden');
+        modeTabs.classList.add('hidden');
+        openExamsBtn.classList.add('hidden');
+        examsView.classList.remove('hidden');
+        backToSimBtn.classList.remove('hidden');
+        renderExamsPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      document.getElementById('theme-toggle').addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
+      backToSimBtn.addEventListener('click', () => {
+        examsView.classList.add('hidden');
+        backToSimBtn.classList.add('hidden');
+        simView.classList.remove('hidden');
+        modeTabs.classList.remove('hidden');
+        openExamsBtn.classList.remove('hidden');
+        resizeCanvas();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
+
+      document.getElementById('exam-timer-toggle').addEventListener('click', (e) => {
+        if (state.examTimerRunning) {
+          clearInterval(state.examTimerInterval);
+          state.examTimerRunning = false;
+          e.target.textContent = 'Devam Et';
+        } else {
+          state.examTimerRunning = true;
+          e.target.textContent = 'Duraklat';
+          state.examTimerInterval = setInterval(() => {
+            if (state.examSecondsLeft > 0) {
+              state.examSecondsLeft--;
+              updateTimerDisplay();
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById('exam-timer-reset').addEventListener('click', () => {
+        clearInterval(state.examTimerInterval);
+        state.examTimerRunning = false;
+        state.examSecondsLeft = 4 * 3600;
+        document.getElementById('exam-timer-toggle').textContent = 'Başlat';
+        updateTimerDisplay();
+      });
+
+      let allOpen = false;
+      document.getElementById('btn-toggle-all-solutions').addEventListener('click', () => {
+        allOpen = !allOpen;
+        document.querySelectorAll('.exam-sol-box').forEach((box) => box.classList.toggle('hidden', !allOpen));
+        document.querySelectorAll('.toggle-exam-part-sol').forEach((btn) => (btn.textContent = allOpen ? 'Çözümü Gizle' : 'Çözümü Göster'));
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => switchMode(btn.dataset.mode)));
+      document.getElementById('theme-toggle').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
 
       const bindSlider = (id, key, valId, fmt) => {
         const el = document.getElementById(id);
@@ -1982,11 +2084,7 @@
       bindSlider('param-e', 'restitution', 'val-e', (v) => `${v.toFixed(2)}`);
       bindSlider('param-bounce-beta', 'bounceBeta', 'val-bounce-beta', (v) => `${v.toFixed(1)}°`);
 
-      const bindCheck = (id, key) => {
-        document.getElementById(id).addEventListener('change', (e) => {
-          state[key] = e.target.checked;
-        });
-      };
+      const bindCheck = (id, key) => document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.checked; });
       bindCheck('chk-rotated-axes', 'showRotatedAxes');
       bindCheck('chk-family-curves', 'showFamilyCurves');
       bindCheck('chk-vel-vec', 'showVelVec');
@@ -1995,143 +2093,76 @@
       bindCheck('chk-strobe', 'showStrobe');
 
       document.getElementById('btn-set-optimal-inclined').addEventListener('click', () => {
-        state.theta = 45 + state.beta / 2;
-        syncSlidersFromState();
-        recalculateSimulation(true);
+        state.theta = 45 + state.beta / 2; syncSlidersFromState(); recalculateSimulation(true);
       });
 
       document.getElementById('btn-find-optimal-drag').addEventListener('click', () => {
-        let bestAngle = 45;
-        let bestRange = -1;
+        let bestAngle = 45, bestRange = -1;
         for (let ang = 15; ang <= 50; ang += 0.5) {
           state.theta = ang;
           const res = integrateRK4Drag('quadratic');
-          if (res.range > bestRange) {
-            bestRange = res.range;
-            bestAngle = ang;
-          }
+          if (res.range > bestRange) { bestRange = res.range; bestAngle = ang; }
         }
-        state.theta = bestAngle;
-        syncSlidersFromState();
-        recalculateSimulation(true);
+        state.theta = bestAngle; syncSlidersFromState(); recalculateSimulation(true);
       });
 
-      // Parametreleri Sıfırla (beta = 0.0°)
       document.getElementById('reset-params-btn').addEventListener('click', () => {
         Object.assign(state, {
-          v0: 30,
-          theta: 45,
-          g: 9.81,
-          beta: 0,
-          targetX: 50,
-          targetY: 15,
-          mass: 1.0,
-          b: 0.25,
-          c: 0.015,
-          restitution: 0.75,
-          bounceBeta: 0,
-          zoom: 1.0,
-          panX: 0,
-          panY: 0
+          v0: 30, theta: 45, g: 9.81, beta: 0, targetX: 50, targetY: 15, mass: 1.0, b: 0.25, c: 0.015,
+          restitution: 0.75, bounceBeta: 0, zoom: 1.0, panX: 0, panY: 0
         });
-        syncSlidersFromState();
-        recalculateSimulation(true);
+        syncSlidersFromState(); recalculateSimulation(true);
       });
 
       document.getElementById('btn-play-pause').addEventListener('click', () => {
-        if (!state.playing && state.t >= state.tMax - 0.01) {
-          state.t = 0;
-        }
-        state.playing = !state.playing;
-        updatePlayPauseButton();
+        if (!state.playing && state.t >= state.tMax - 0.01) state.t = 0;
+        state.playing = !state.playing; updatePlayPauseButton();
       });
 
-      document.getElementById('btn-restart').addEventListener('click', () => {
-        state.t = 0;
-        state.playing = true;
-        updatePlayPauseButton();
-      });
-
-      document.getElementById('btn-step').addEventListener('click', () => {
-        state.playing = false;
-        updatePlayPauseButton();
-        state.t = Math.min(state.tMax, state.t + 0.05);
-        updateTelemetryUI();
-      });
-
-      document.getElementById('time-scrubber').addEventListener('input', (e) => {
-        state.playing = false;
-        updatePlayPauseButton();
-        state.t = (parseFloat(e.target.value) / 1000) * state.tMax;
-        updateTelemetryUI();
-      });
+      document.getElementById('btn-restart').addEventListener('click', () => { state.t = 0; state.playing = true; updatePlayPauseButton(); });
+      document.getElementById('btn-step').addEventListener('click', () => { state.playing = false; updatePlayPauseButton(); state.t = Math.min(state.tMax, state.t + 0.05); updateTelemetryUI(); });
+      document.getElementById('time-scrubber').addEventListener('input', (e) => { state.playing = false; updatePlayPauseButton(); state.t = (parseFloat(e.target.value) / 1000) * state.tMax; updateTelemetryUI(); });
 
       document.querySelectorAll('.speed-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.speed = parseFloat(btn.dataset.speed);
           document.querySelectorAll('.speed-btn').forEach((b) => {
-            b.className =
-              parseFloat(b.dataset.speed) === state.speed
-                ? 'speed-btn px-2 py-1 rounded-lg font-mono bg-sky-500 text-white font-semibold'
-                : 'speed-btn px-2 py-1 rounded-lg font-mono text-slate-600 dark:text-slate-400 hover:text-sky-400';
+            b.className = parseFloat(b.dataset.speed) === state.speed
+              ? 'speed-btn px-2 py-1 rounded-lg font-mono bg-sky-500 text-white font-semibold'
+              : 'speed-btn px-2 py-1 rounded-lg font-mono text-slate-600 dark:text-slate-400 hover:text-sky-400';
           });
         });
       });
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.12 : 0.89;
-        state.zoom = Math.max(0.35, Math.min(6.0, state.zoom * factor));
+        state.zoom = Math.max(0.35, Math.min(6.0, state.zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
         updateTelemetryUI();
       }, { passive: false });
 
       canvas.addEventListener('mousedown', (e) => {
         if (e.button === 2 || e.shiftKey) {
-          state.isDragging = true;
-          state.dragStartX = e.clientX - state.panX;
-          state.dragStartY = e.clientY - state.panY;
+          state.isDragging = true; state.dragStartX = e.clientX - state.panX; state.dragStartY = e.clientY - state.panY;
         } else if (state.mode === 'envelope') {
-          const rect = canvas.getBoundingClientRect();
-          const sx = e.clientX - rect.left;
-          const sy = e.clientY - rect.top;
-          const tf = getWorldTransform();
-          state.targetX = Math.max(2, Math.min(200, tf.toWorldX(sx)));
-          state.targetY = Math.max(-40, Math.min(120, tf.toWorldY(sy)));
-          syncSlidersFromState();
-          recalculateSimulation(false);
+          const rect = canvas.getBoundingClientRect(), tf = getWorldTransform();
+          state.targetX = Math.max(2, Math.min(200, tf.toWorldX(e.clientX - rect.left)));
+          state.targetY = Math.max(-40, Math.min(120, tf.toWorldY(e.clientY - rect.top)));
+          syncSlidersFromState(); recalculateSimulation(false);
         }
       });
 
-      window.addEventListener('mousemove', (e) => {
-        if (state.isDragging) {
-          state.panX = e.clientX - state.dragStartX;
-          state.panY = e.clientY - state.dragStartY;
-        }
-      });
-
-      window.addEventListener('mouseup', () => {
-        state.isDragging = false;
-      });
-
+      window.addEventListener('mousemove', (e) => { if (state.isDragging) { state.panX = e.clientX - state.dragStartX; state.panY = e.clientY - state.dragStartY; } });
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
     function updatePlayPauseButton() {
-      const icon = document.getElementById('icon-play-pause');
-      const text = document.getElementById('text-play-pause');
-      if (state.playing) {
-        icon.setAttribute('data-lucide', 'pause');
-        text.textContent = 'Duraklat';
-      } else {
-        icon.setAttribute('data-lucide', 'play');
-        text.textContent = 'Oynat';
-      }
+      const icon = document.getElementById('icon-play-pause'), text = document.getElementById('text-play-pause');
+      if (state.playing) { icon.setAttribute('data-lucide', 'pause'); text.textContent = 'Duraklat'; }
+      else { icon.setAttribute('data-lucide', 'play'); text.textContent = 'Oynat'; }
       lucide.createIcons();
     }
 
-    // --------------------------------------------------------------------------
-    // 7. ANA ANİMASYON DÖNGÜSÜ (RAF)
-    // --------------------------------------------------------------------------
     function animationLoop(timestamp) {
       if (!state.lastFrameTime) state.lastFrameTime = timestamp;
       const dt = Math.min(0.05, (timestamp - state.lastFrameTime) / 1000);
@@ -2139,11 +2170,7 @@
 
       if (state.playing) {
         state.t += dt * state.speed;
-        if (state.t >= state.tMax) {
-          state.t = state.tMax;
-          state.playing = false;
-          updatePlayPauseButton();
-        }
+        if (state.t >= state.tMax) { state.t = state.tMax; state.playing = false; updatePlayPauseButton(); }
         updateTelemetryUI();
       }
 
