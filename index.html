@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olimpiyat Fizik Laboratuvarı — İleri Eğik Atış Simülasyonu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#090d16',
+              panel: '#111827',
+              card: '#161f33',
+              border: '#243049',
+              accent: '#38bdf8',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+              violet: '#a855f7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Mathematical Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Özel Kaydırma Çubuğu ve İnce Dokunuşlar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.7);
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+    .katex {
+      font-size: 1.03em;
+    }
+    .katex-display {
+      margin: 0.65rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.35rem 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-lab-bg dark:text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 transition-colors duration-200">
+
+  <!-- Üst Bilgi Çubuğu (Header) -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-lab-border bg-white/90 dark:bg-lab-panel/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+          <i data-lucide="atom" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Olimpiyat Fizik Laboratuvarı</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+              TÜBİTAK / IPhO Seviyesi
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">İleri Eğik Atış Mekaniği, RK4 Sayısal Analiz ve Analitik Çözüm Atölyesi</p>
+        </div>
+      </div>
+
+      <!-- Mod Seçici Sekmeler (Masaüstü & Mobil Uyumlu) -->
+      <nav id="mode-tabs" class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200 dark:border-lab-border">
+        <button data-mode="inclined" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-sky-500 text-white shadow-sm">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>1. Eğik Düzlem</span>
+        </button>
+        <button data-mode="envelope" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>2. Güvenlik Parabolü</span>
+        </button>
+        <button data-mode="drag" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+          <i data-lucide="wind" class="w-4 h-4"></i>
+          <span>3. Hava Direnci (RK4)</span>
+        </button>
+        <button data-mode="bounce" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>4. Sekme &amp; Enerji</span>
+        </button>
+      </nav>
+
+      <!-- Sağ Araçlar: Tema Değiştirici -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" title="Temayı Değiştir" class="p-2.5 rounded-xl border border-slate-200 dark:border-lab-border bg-slate-100 dark:bg-lab-card text-slate-700 dark:text-slate-200 hover:border-sky-500/50 transition-colors">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana Çalışma Alanı -->
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 space-y-5">
+
+    <!-- Üst Grid: Kontrol Paneli + Simülasyon Kanvası + Canlı Telemetri -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- SOL PANEL: Parametreler ve Görünüm Ayarları (3 Sütun) -->
+      <aside class="lg:col-span-3 space-y-4 bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-lab-border pb-2.5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4 text-sky-400"></i>
+            Deney Parametreleri
+          </h2>
+          <button id="reset-params-btn" class="text-xs text-sky-600 dark:text-sky-400 hover:underline font-medium">Sıfırla</button>
+        </div>
+
+        <!-- Ortak Parametreler -->
+        <div class="space-y-3.5 text-xs">
+          <!-- İlk Hız v0 -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="param-v0" class="font-medium text-slate-600 dark:text-slate-300">İlk Hız ($v_0$)</label>
+              <span id="val-v0" class="font-mono font-semibold text-sky-600 dark:text-sky-400">30.0 m/s</span>
+            </div>
+            <input id="param-v0" type="range" min="5" max="80" step="0.5" value="30" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- Atış Açısı theta -->
+          <div id="ctrl-theta">
+            <div class="flex justify-between mb-1">
+              <label for="param-theta" class="font-medium text-slate-600 dark:text-slate-300">Atış Açısı ($\theta$ - Yatay ile)</label>
+              <span id="val-theta" class="font-mono font-semibold text-sky-600 dark:text-sky-400">55.0°</span>
+            </div>
+            <input id="param-theta" type="range" min="-60" max="89" step="0.5" value="55" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- Yerçekimi İvmesi g -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="param-g" class="font-medium text-slate-600 dark:text-slate-300">Yerçekimi İvmesi ($g$)</label>
+              <span id="val-g" class="font-mono font-semibold text-sky-600 dark:text-sky-400">9.81 m/s²</span>
+            </div>
+            <input id="param-g" type="range" min="1.62" max="24.79" step="0.01" value="9.81" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- MOD 1 ÖZEL: Eğik Düzlem Açısı beta -->
+          <div id="mode-controls-inclined" class="space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-beta" class="font-medium text-slate-600 dark:text-slate-300">Eğik Düzlem Açısı ($\beta$)</label>
+                <span id="val-beta" class="font-mono font-semibold text-amber-500">+20.0°</span>
+              </div>
+              <input id="param-beta" type="range" min="-45" max="45" step="0.5" value="20" class="w-full cursor-pointer" />
+              <p class="text-[11px] text-slate-400 mt-1">Pozitif: Yukarı eğim | Negatif: Aşağı eğim</p>
+            </div>
+
+            <button id="btn-set-optimal-inclined" class="w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-semibold transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Optimal Açıya Ayarla ($\theta_{opt}$)</span>
+            </button>
+
+            <label class="flex items-center gap-2 cursor-pointer pt-1">
+              <input id="chk-rotated-axes" type="checkbox" checked class="rounded border-slate-600 text-sky-500 focus:ring-sky-500" />
+              <span class="text-slate-600 dark:text-slate-300">Döndürülmüş Eksenleri ($x', y'$) Göster</span>
+            </label>
+          </div>
+
+          <!-- MOD 2 ÖZEL: Güvenlik Parabolü & Hedef Koordinatları -->
+          <div id="mode-controls-envelope" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
+            <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-[11px] text-slate-600 dark:text-slate-300">
+              <strong>İpucu:</strong> Kanvas üzerinde herhangi bir noktaya tıklayarak hedef koordinatını ($x_T, y_T$) doğrudan seçebilirsiniz.
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-tx" class="font-medium text-slate-600 dark:text-slate-300">Hedef Yatay ($x_T$)</label>
+                <span id="val-tx" class="font-mono font-semibold text-emerald-500">50.0 m</span>
+              </div>
+              <input id="param-tx" type="range" min="5" max="150" step="0.5" value="50" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-ty" class="font-medium text-slate-600 dark:text-slate-300">Hedef Düşey ($y_T$)</label>
+                <span id="val-ty" class="font-mono font-semibold text-emerald-500">15.0 m</span>
+              </div>
+              <input id="param-ty" type="range" min="-30" max="100" step="0.5" value="15" class="w-full cursor-pointer" />
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-family-curves" type="checkbox" checked class="rounded border-slate-600 text-sky-500" />
+              <span class="text-slate-600 dark:text-slate-300">Yörünge Ailesini ($15^\circ - 85^\circ$) Göster</span>
+            </label>
+          </div>
+
+          <!-- MOD 3 ÖZEL: Hava Direnci (RK4) -->
+          <div id="mode-controls-drag" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-mass" class="font-medium text-slate-600 dark:text-slate-300">Cisim Kütlesi ($m$)</label>
+                <span id="val-mass" class="font-mono font-semibold text-violet-400">1.00 kg</span>
+              </div>
+              <input id="param-mass" type="range" min="0.1" max="10" step="0.1" value="1.0" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-b" class="font-medium text-slate-600 dark:text-slate-300">Doğrusal Direnç ($b$, $F=-bv$)</label>
+                <span id="val-b" class="font-mono font-semibold text-amber-400">0.25 kg/s</span>
+              </div>
+              <input id="param-b" type="range" min="0.01" max="2.0" step="0.01" value="0.25" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-c" class="font-medium text-slate-600 dark:text-slate-300">Karesel Direnç ($c$, $F=-cv^2$)</label>
+                <span id="val-c" class="font-mono font-semibold text-rose-400">0.015 kg/m</span>
+              </div>
+              <input id="param-c" type="range" min="0.001" max="0.10" step="0.001" value="0.015" class="w-full cursor-pointer" />
+            </div>
+            <button id="btn-find-optimal-drag" class="w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 font-semibold transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+              <span>Karesel Dirençte Maks. Menzil Açısını Bul</span>
+            </button>
+          </div>
+
+          <!-- MOD 4 ÖZEL: Sekme ve Çarpışma Katsayısı -->
+          <div id="mode-controls-bounce" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-lab-border">
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-e" class="font-medium text-slate-600 dark:text-slate-300">Çarpışma Katsayısı ($e$)</label>
+                <span id="val-e" class="font-mono font-semibold text-emerald-400">0.75</span>
+              </div>
+              <input id="param-e" type="range" min="0.0" max="0.98" step="0.01" value="0.75" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="param-bounce-beta" class="font-medium text-slate-600 dark:text-slate-300">Zemin Eğim Açısı ($\beta$)</label>
+                <span id="val-bounce-beta" class="font-mono font-semibold text-amber-400">0.0°</span>
+              </div>
+              <input id="param-bounce-beta" type="range" min="-25" max="25" step="0.5" value="0" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Görselleştirme Katmanları -->
+          <div class="pt-3 border-t border-slate-200 dark:border-lab-border space-y-2">
+            <p class="font-semibold text-[11px] uppercase tracking-wider text-slate-400">Vektör &amp; İz Katmanları</p>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-vel-vec" type="checkbox" checked class="rounded border-slate-600 text-sky-500" />
+              <span class="text-slate-600 dark:text-slate-300">Hız Vektörü ($\vec{v}$)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-acc-vec" type="checkbox" checked class="rounded border-slate-600 text-sky-500" />
+              <span class="text-slate-600 dark:text-slate-300">Teğetsel ($\vec{a}_t$) &amp; Normal ($\vec{a}_n$) İvme</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-osculating" type="checkbox" class="rounded border-slate-600 text-sky-500" />
+              <span class="text-slate-600 dark:text-slate-300">Eğrilik Çemberi ($R = v^2 / a_n$)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-strobe" type="checkbox" checked class="rounded border-slate-600 text-sky-500" />
+              <span class="text-slate-600 dark:text-slate-300">Stroboskopik İzler ($\Delta t = 0.25\,\text{s}$)</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ORTA PANEL: İnteraktif Fizik Kanvası & Oynatma Kontrolleri (6 Sütun) -->
+      <section class="lg:col-span-6 space-y-3">
+        <!-- Kanvas Kapsayıcı -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-lab-border bg-slate-950 shadow-xl">
+          <!-- Üst Bilgi Şeridi (Kanvas İçi HUD) -->
+          <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div id="canvas-mode-badge" class="px-3 py-1 rounded-lg bg-slate-900/85 backdrop-blur-md border border-slate-700/80 text-xs font-semibold text-sky-400">
+              Mod 1: Eğik Düzlem Üzerinde Eğik Atış
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-900/85 backdrop-blur-md border border-slate-700/80 text-xs font-mono text-slate-300">
+              <span>t = <strong id="hud-time" class="text-white">0.00</strong> s</span>
+              <span class="text-slate-600">|</span>
+              <span>Ölçek: <strong id="hud-scale" class="text-sky-400">1.0x</strong></span>
+            </div>
+          </div>
+
+          <!-- Responsive HTML5 Canvas -->
+          <div id="canvas-wrapper" class="w-full h-[380px] sm:h-[460px] lg:h-[500px] cursor-crosshair">
+            <canvas id="sim-canvas" class="block w-full h-full"></canvas>
+          </div>
+
+          <!-- Alt Lejant -->
+          <div id="canvas-legend" class="px-3 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Ana Yörünge</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> $\vec{v}$ (Hız)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> $\vec{a}_t$ (Teğetsel)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span> $\vec{a}_n$ (Merkezcil)</span>
+            </div>
+            <span class="text-slate-400 hidden sm:inline">Yakınlaştır: Tekerlek | Kaydır: Sağ Tık / Shift+Sürükle</span>
+          </div>
+        </div>
+
+        <!-- Oynatma ve Zaman Kontrol Barı -->
+        <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-play-pause" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm shadow-sky-500/20">
+              <i data-lucide="pause" id="icon-play-pause" class="w-4 h-4"></i>
+              <span id="text-play-pause">Duraklat</span>
+            </button>
+            <button id="btn-restart" class="p-2 rounded-xl bg-slate-100 dark:bg-lab-card hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-lab-border" title="Başa Sar">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-step" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-lab-card hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-lab-border text-xs font-medium flex items-center gap-1" title="Adım Adım İlerlet (+0.05s)">
+              <i data-lucide="step-forward" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Adım</span>
+            </button>
+          </div>
+
+          <!-- Zaman Kaydırıcısı (Scrubber) -->
+          <div class="flex-1 min-w-[140px] flex items-center gap-2">
+            <input id="time-scrubber" type="range" min="0" max="1000" value="0" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- Simülasyon Hızı -->
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-lab-border text-xs">
+            <button data-speed="0.25" class="speed-btn px-2 py-1 rounded-lg font-mono text-slate-600 dark:text-slate-400 hover:text-sky-400">0.25x</button>
+            <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg font-mono text-slate-600 dark:text-slate-400 hover:text-sky-400">0.5x</button>
+            <button data-speed="1" class="speed-btn px-2 py-1 rounded-lg font-mono bg-sky-500 text-white font-semibold">1.0x</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ PANEL: Canlı Telemetri, Eğrilik Yarıçapı ve Enerji Analizi (3 Sütun) -->
+      <aside class="lg:col-span-3 space-y-4">
+        <!-- Anlık Kinematik & Dinamik Veriler -->
+        <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-4 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2 border-b border-slate-200 dark:border-lab-border pb-2">
+            <i data-lucide="gauge" class="w-4 h-4 text-emerald-400"></i>
+            Canlı Vektör &amp; Kinematik Analiz
+          </h2>
+
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200/70 dark:border-lab-border">
+              <div class="text-[11px] font-sans text-slate-400">Konum $(x, y)$</div>
+              <div id="tel-pos" class="font-semibold text-slate-800 dark:text-slate-100 mt-0.5">0.0, 0.0 m</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200/70 dark:border-lab-border">
+              <div class="text-[11px] font-sans text-slate-400">Anlık Sürat ($v$)</div>
+              <div id="tel-speed" class="font-semibold text-emerald-500 mt-0.5">30.00 m/s</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200/70 dark:border-lab-border">
+              <div class="text-[11px] font-sans text-slate-400">Teğetsel İvme ($a_t$)</div>
+              <div id="tel-at" class="font-semibold text-amber-400 mt-0.5">-8.04 m/s²</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200/70 dark:border-lab-border">
+              <div class="text-[11px] font-sans text-slate-400">Normal İvme ($a_n$)</div>
+              <div id="tel-an" class="font-semibold text-rose-400 mt-0.5">5.63 m/s²</div>
+            </div>
+            <div class="col-span-2 p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-sans text-sky-600 dark:text-sky-300 font-medium">Anlık Eğrilik Yarıçapı ($R = v^2 / a_n$)</div>
+                <div class="text-[10px] font-sans text-slate-400">Tepe noktasında minimum ($R_{min} = v_x^2 / g$)</div>
+              </div>
+              <div id="tel-radius" class="font-bold text-sm text-sky-500">159.9 m</div>
+            </div>
+          </div>
+
+          <!-- Moda Özel Analitik Özeti -->
+          <div id="mode-summary-box" class="p-3 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200 dark:border-lab-border text-xs space-y-1.5">
+            <!-- Dinamik JS ile doldurulur -->
+          </div>
+        </div>
+
+        <!-- Canlı Enerji Dağılımı Barları -->
+        <div class="bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-lab-border pb-2">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+              Birim Kütle Enerji Analizi
+            </h2>
+            <span id="tel-etot" class="text-xs font-mono font-semibold text-slate-400">E₀ = 450.0 J/kg</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <!-- Kinetik Enerji -->
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">Kinetik Enerji ($K / m$)</span>
+                <span id="bar-ke-val" class="font-mono text-emerald-400 font-semibold">450.0 J/kg</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="bar-ke" class="h-full bg-emerald-500 transition-all duration-75" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Potansiyel Enerji -->
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">Potansiyel Enerji ($U / m$)</span>
+                <span id="bar-pe-val" class="font-mono text-sky-400 font-semibold">0.0 J/kg</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="bar-pe" class="h-full bg-sky-500 transition-all duration-75" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Kaybedilen / Sönümlenen Enerji -->
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">Isı / Çarpışma Kaybı ($\Delta E_{kayıp} / m$)</span>
+                <span id="bar-loss-val" class="font-mono text-rose-400 font-semibold">0.0 J/kg</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="bar-loss" class="h-full bg-rose-500 transition-all duration-75" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ALT BÖLÜM: Teorik Türetmeler ve Olimpiyat Problem Atölyesi -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 pt-2">
+
+      <!-- SOL: Analitik Fizik Türetmeleri (6 Sütun) -->
+      <div class="xl:col-span-6 bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-lab-border pb-3">
+          <div class="flex items-center gap-2">
+            <div class="p-2 rounded-lg bg-indigo-500/15 text-indigo-400">
+              <i data-lucide="book-open" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold">Analitik Türetmeler ve Olimpiyat Teorisi</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Seçili simülasyon modunun matematiksel ispatı</p>
+            </div>
+          </div>
+          <span id="theory-badge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+            Mod 1 Teorisi
+          </span>
+        </div>
+
+        <div id="theory-content" class="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 space-y-3 leading-relaxed">
+          <!-- Seçilen moda göre KaTeX ile render edilen derin teorik içerik -->
+        </div>
+      </div>
+
+      <!-- SAĞ: TÜBİTAK & IPhO Problem Çözüm Atölyesi (6 Sütun) -->
+      <div class="xl:col-span-6 bg-white dark:bg-lab-panel border border-slate-200 dark:border-lab-border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-lab-border pb-3">
+          <div class="flex items-center gap-2">
+            <div class="p-2 rounded-lg bg-amber-500/15 text-amber-400">
+              <i data-lucide="trophy" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold">TÜBİTAK &amp; IPhO Soru Çözüm Atölyesi</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Problemi analitik çözün veya simülasyona yükleyerek doğrulayın</p>
+            </div>
+          </div>
+
+          <!-- Problem Seçici Butonlar -->
+          <div id="problem-selector" class="flex items-center gap-1">
+            <!-- JS ile oluşturulur -->
+          </div>
+        </div>
+
+        <!-- Aktif Problem İçeriği -->
+        <div id="problem-container" class="space-y-4">
+          <!-- JS ile doldurulur -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * OLİMPİYAT FİZİK LABORATUVARI — İLERİ EĞİK ATIŞ FİZİK MOTORU & UI KONTROLCÜSÜ
+     * ============================================================================
+     * İçerik:
+     * 1. Analitik ve Sayısal (RK4) Fizik Çözücüler (4 Farklı Olimpiyat Modu)
+     * 2. Responsive & Yüksek DPI (Retina) HTML5 Canvas Görselleştirme Motoru
+     * 3. Teğetsel/Normal İvme ve Eğrilik Çemberi (Osculating Circle) Hesaplayıcı
+     * 4. KaTeX Tabanlı Teorik Türetmeler ve İnteraktif Olimpiyat Soru Atölyesi
+     */
+
+    // --------------------------------------------------------------------------
+    // 1. UYGULAMA DURUMU (STATE)
+    // --------------------------------------------------------------------------
+    const state = {
+      mode: 'inclined', // 'inclined' | 'envelope' | 'drag' | 'bounce'
+      // Temel Fizik Parametreleri
+      v0: 30.0,         // İlk hız (m/s)
+      theta: 55.0,      // Yatay ile atış açısı (derece)
+      g: 9.81,          // Yerçekimi ivmesi (m/s^2)
+      // Mod 1: Eğik Düzlem
+      beta: 20.0,       // Eğik düzlem eğim açısı (derece)
+      showRotatedAxes: true,
+      // Mod 2: Güvenlik Parabolü
+      targetX: 50.0,    // Hedef x koordinatı (m)
+      targetY: 15.0,    // Hedef y koordinatı (m)
+      showFamilyCurves: true,
+      // Mod 3: Hava Direnci (RK4)
+      mass: 1.0,        // Kütle (kg)
+      b: 0.25,          // Doğrusal direnç katsayısı (kg/s)
+      c: 0.015,         // Karesel direnç katsayısı (kg/m)
+      // Mod 4: Sekme ve Çarpışma Katsayısı
+      restitution: 0.75,// Çarpışma katsayısı e in [0, 1]
+      bounceBeta: 0.0,  // Sekme zemini eğim açısı (derece)
+
+      // Görselleştirme Katmanları
+      showVelVec: true,
+      showAccVec: true,
+      showOsculating: false,
+      showStrobe: true,
+
+      // Animasyon & Zaman Kontrolü
+      t: 0,
+      tMax: 5.0,
+      playing: true,
+      speed: 1.0,
+      lastFrameTime: null,
+
+      // Kamera / Görünüm Dönüşümü (Pan & Zoom)
+      zoom: 1.0,
+      panX: 0,
+      panY: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+
+      // Önceden hesaplanmış yörünge verileri
+      simData: null,
+
+      // Aktif Olimpiyat Sorusu İndeksi
+      activeProblemIdx: 0
+    };
+
+    const DEG2RAD = Math.PI / 180;
+    const RAD2DEG = 180 / Math.PI;
+
+    // --------------------------------------------------------------------------
+    // 2. ANALİTİK VE SAYISAL (RK4) FİZİK MOTORU
+    // --------------------------------------------------------------------------
+
+    /**
+     * Belirli bir zaman adımı dt için yörünge noktalarından anlık durumu enterpole eder.
+     */
+    function interpolateTrajectory(points, t) {
+      if (!points || points.length === 0) return null;
+      if (t <= points[0].t) return points[0];
+      if (t >= points[points.length - 1].t) return points[points.length - 1];
+
+      // İkili arama (Binary Search) ile zaman aralığını bul
+      let low = 0;
+      let high = points.length - 1;
+      while (high - low > 1) {
+        const mid = (low + high) >> 1;
+        if (points[mid].t <= t) low = mid;
+        else high = mid;
+      }
+
+      const p1 = points[low];
+      const p2 = points[high];
+      const span = p2.t - p1.t;
+      const alpha = span > 1e-9 ? (t - p1.t) / span : 0;
+
+      return {
+        t: t,
+        x: p1.x + (p2.x - p1.x) * alpha,
+        y: p1.y + (p2.y - p1.y) * alpha,
+        vx: p1.vx + (p2.vx - p1.vx) * alpha,
+        vy: p1.vy + (p2.vy - p1.vy) * alpha,
+        ax: p1.ax + (p2.ax - p1.ax) * alpha,
+        ay: p1.ay + (p2.ay - p1.ay) * alpha,
+        loss: (p1.loss || 0) + ((p2.loss || 0) - (p1.loss || 0)) * alpha
+      };
+    }
+
+    /**
+     * MOD 1: Eğik Düzlem Üzerinde Eğik Atış Analitik & Sayısal Çözücüsü
+     */
+    function computeInclinedPlane() {
+      const { v0, theta, beta, g } = state;
+      const th = theta * DEG2RAD;
+      const bt = beta * DEG2RAD;
+      const relAngle = th - bt; // Eğik düzlem ile yapılan bağıl atış açısı
+
+      const cosB = Math.cos(bt);
+      const sinB = Math.sin(bt);
+
+      // Eğik düzleme paralel (x') ve dik (y') bileşenler
+      const v0xPrime = v0 * Math.cos(relAngle);
+      const v0yPrime = v0 * Math.sin(relAngle);
+      const gxPrime = -g * sinB;
+      const gyPrime = -g * cosB;
+
+      // Uçuş süresi: y'(T) = 0 => v0y' * T + 0.5 * gy' * T^2 = 0
+      let T = v0yPrime > 0 ? (2 * v0yPrime) / (g * cosB) : 0;
+      if (T <= 0.01) T = 0.01;
+
+      // Eğik düzlem boyunca menzil R_incline
+      const rangeIncline = v0xPrime * T + 0.5 * gxPrime * T * T;
+      const hitX = rangeIncline * cosB;
+      const hitY = rangeIncline * sinB;
+
+      // Eğik düzlemden maksimum dik uzaklık H'_max
+      const hMaxPrime = v0yPrime > 0 ? (v0yPrime * v0yPrime) / (2 * g * cosB) : 0;
+
+      // Maksimum menzil veren optimal atış açısı: theta_opt = pi/4 + beta/2
+      const optimalThetaDeg = 45 + beta / 2;
+      const maxRangePossible = (v0 * v0) / (g * (1 + sinB));
+
+      // Çarpma anındaki hız vektörünün yatay ve düzlemle yaptığı açı
+      const vxHit = v0 * Math.cos(th);
+      const vyHit = v0 * Math.sin(th) - g * T;
+      const impactAngleHoriz = Math.atan2(vyHit, vxHit) * RAD2DEG;
+      const impactAnglePlane = impactAngleHoriz - beta;
+
+      // Yörünge noktalarını örnekle
+      const steps = 300;
+      const points = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = (T * i) / steps;
+        const x = v0 * Math.cos(th) * t;
+        const y = v0 * Math.sin(th) * t - 0.5 * g * t * t;
+        const vx = v0 * Math.cos(th);
+        const vy = v0 * Math.sin(th) - g * t;
+        points.push({ t, x, y, vx, vy, ax: 0, ay: -g, loss: 0 });
+      }
+
+      return {
+        points,
+        tMax: T,
+        metrics: {
+          T,
+          rangeIncline,
+          hitX,
+          hitY,
+          hMaxPrime,
+          optimalThetaDeg,
+          maxRangePossible,
+          impactAngleHoriz,
+          impactAnglePlane
+        }
+      };
+    }
+
+    /**
+     * MOD 2: Güvenlik Parabolü (Zarf Eğrisi) ve Hedef Vurma Çözücüsü
+     */
+    function computeEnvelope() {
+      const { v0, theta, g, targetX, targetY } = state;
+
+      // Güvenlik parabolü denklemi: y_env(x) = v0^2/(2g) - (g / (2 v0^2)) x^2
+      const yVertex = (v0 * v0) / (2 * g);
+      const xMaxEnv = (v0 * v0) / g; // y=0'daki maksimum menzil
+
+      const envPoints = [];
+      const envSteps = 200;
+      for (let i = 0; i <= envSteps; i++) {
+        const x = (xMaxEnv * 1.15 * i) / envSteps;
+        const y = yVertex - (g * x * x) / (2 * v0 * v0);
+        envPoints.push({ x, y });
+      }
+
+      // Hedef noktaya (x_T, y_T) ulaşmak için kuadratik denklem:
+      // y_T = x_T tan(theta) - (g x_T^2 / (2 v0^2)) (1 + tan^2(theta))
+      // A u^2 + B u + C = 0  burada u = tan(theta)
+      const A = (g * targetX * targetX) / (2 * v0 * v0);
+      const B = -targetX;
+      const C = targetY + A;
+      const discriminant = B * B - 4 * A * C;
+
+      let targetAngles = []; // Derece cinsinden 0, 1 veya 2 çözüm
+      let targetTrajectories = [];
+
+      if (targetX > 0.01 && discriminant >= 0) {
+        const sqrtD = Math.sqrt(discriminant);
+        const u1 = (-B - sqrtD) / (2 * A); // Alt yörünge (daha küçük açı)
+        const u2 = (-B + sqrtD) / (2 * A); // Üst yörünge (daha büyük açı)
+
+        const ang1 = Math.atan(u1) * RAD2DEG;
+        const ang2 = Math.atan(u2) * RAD2DEG;
+
+        if (discriminant < 1e-5) {
+          targetAngles = [ang1];
+        } else {
+          targetAngles = [ang1, ang2];
+        }
+
+        targetAngles.forEach((angDeg) => {
+          const rad = angDeg * DEG2RAD;
+          const tHit = targetX / (v0 * Math.cos(rad));
+          const tEnd = Math.max(tHit * 1.15, (2 * v0 * Math.sin(rad)) / g);
+          const pts = [];
+          for (let i = 0; i <= 150; i++) {
+            const t = (Math.max(tEnd, 0.5) * i) / 150;
+            pts.push({
+              t,
+              x: v0 * Math.cos(rad) * t,
+              y: v0 * Math.sin(rad) * t - 0.5 * g * t * t
+            });
+          }
+          targetTrajectories.push({ angle: angDeg, tHit, points: pts });
+        });
+      }
+
+      // Kullanıcının mevcut theta açısı için ana yörünge
+      const th = theta * DEG2RAD;
+      let T = theta > 0 ? (2 * v0 * Math.sin(th)) / g : 1.5;
+      if (T < 0.5) T = 1.5;
+      const mainPoints = [];
+      for (let i = 0; i <= 250; i++) {
+        const t = (T * i) / 250;
+        mainPoints.push({
+          t,
+          x: v0 * Math.cos(th) * t,
+          y: v0 * Math.sin(th) * t - 0.5 * g * t * t,
+          vx: v0 * Math.cos(th),
+          vy: v0 * Math.sin(th) - g * t,
+          ax: 0,
+          ay: -g,
+          loss: 0
+        });
+      }
+
+      // Yörünge ailesi (15° ile 85° arası her 10°'de bir)
+      const family = [];
+      for (let deg = 15; deg <= 85; deg += 10) {
+        const r = deg * DEG2RAD;
+        const tF = (2 * v0 * Math.sin(r)) / g;
+        const fPts = [];
+        for (let i = 0; i <= 100; i++) {
+          const t = (tF * i) / 100;
+          fPts.push({
+            x: v0 * Math.cos(r) * t,
+            y: v0 * Math.sin(r) * t - 0.5 * g * t * t
+          });
+        }
+        family.push({ deg, points: fPts });
+      }
+
+      return {
+        points: mainPoints,
+        tMax: T,
+        envPoints,
+        targetAngles,
+        targetTrajectories,
+        family,
+        metrics: {
+          yVertex,
+          xMaxEnv,
+          discriminant,
+          targetAngles
+        }
+      };
+    }
+
+    /**
+     * MOD 3: Hava Direnci ve Terminal Hız — 4. Derece Runge-Kutta (RK4) Integratörü
+     * 3 yörüngeyi aynı anda hesaplar:
+     * 1. İdeal (Sürtünmesiz)
+     * 2. Doğrusal Direnç: F_d = -b * v
+     * 3. Karesel Direnç: F_d = -c * |v| * v
+     */
+    function integrateRK4Drag(dragType) {
+      const { v0, theta, g, mass, b, c } = state;
+      const th = Math.max(1, theta) * DEG2RAD;
+      const dt = 0.005; // Yüksek hassasiyetli zaman adımı
+      const maxSteps = 25000;
+
+      let x = 0;
+      let y = 0;
+      let vx = v0 * Math.cos(th);
+      let vy = v0 * Math.sin(th);
+      let t = 0;
+
+      const e0 = 0.5 * v0 * v0; // Birim kütle başına başlangıç enerjisi
+
+      const accel = (vx_, vy_) => {
+        const speed = Math.hypot(vx_, vy_);
+        if (dragType === 'ideal') {
+          return { ax: 0, ay: -g };
+        } else if (dragType === 'linear') {
+          return {
+            ax: -(b / mass) * vx_,
+            ay: -g - (b / mass) * vy_
+          };
+        } else {
+          // quadratic
+          return {
+            ax: -(c / mass) * speed * vx_,
+            ay: -g - (c / mass) * speed * vy_
+          };
+        }
+      };
+
+      const points = [];
+      let yMax = 0;
+      let tPeak = 0;
+
+      for (let step = 0; step < maxSteps; step++) {
+        const a0 = accel(vx, vy);
+        const eCurr = 0.5 * (vx * vx + vy * vy) + g * y;
+        const loss = Math.max(0, e0 - eCurr);
+
+        if (step % 3 === 0) {
+          points.push({ t, x, y, vx, vy, ax: a0.ax, ay: a0.ay, loss });
+        }
+
+        if (y > yMax) {
+          yMax = y;
+          tPeak = t;
+        }
+
+        // RK4 adımları
+        const k1x = vx;
+        const k1y = vy;
+        const k1vx = a0.ax;
+        const k1vy = a0.ay;
+
+        const a2 = accel(vx + 0.5 * dt * k1vx, vy + 0.5 * dt * k1vy);
+        const k2x = vx + 0.5 * dt * k1vx;
+        const k2y = vy + 0.5 * dt * k1vy;
+        const k2vx = a2.ax;
+        const k2vy = a2.ay;
+
+        const a3 = accel(vx + 0.5 * dt * k2vx, vy + 0.5 * dt * k2vy);
+        const k3x = vx + 0.5 * dt * k2vx;
+        const k3y = vy + 0.5 * dt * k2vy;
+        const k3vx = a3.ax;
+        const k3vy = a3.ay;
+
+        const a4 = accel(vx + dt * k3vx, vy + dt * k3vy);
+        const k4x = vx + dt * k3vx;
+        const k4y = vy + dt * k3vy;
+        const k4vx = a4.ax;
+        const k4vy = a4.ay;
+
+        const prevX = x, prevY = y, prevVx = vx, prevVy = vy, prevT = t;
+
+        x += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+        y += (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+        vx += (dt / 6) * (k1vx + 2 * k2vx + 2 * k3vx + k4vx);
+        vy += (dt / 6) * (k1vy + 2 * k2vy + 2 * k3vy + k4vy);
+        t += dt;
+
+        // Zemine çarpma kontrolü (y < 0)
+        if (t > 0.02 && y <= 0) {
+          const frac = prevY / (prevY - y);
+          const hitT = prevT + frac * dt;
+          const hitX = prevX + frac * (x - prevX);
+          const hitVx = prevVx + frac * (vx - prevVx);
+          const hitVy = prevVy + frac * (vy - prevVy);
+          const aHit = accel(hitVx, hitVy);
+          const lossHit = Math.max(0, e0 - 0.5 * (hitVx * hitVx + hitVy * hitVy));
+          points.push({ t: hitT, x: hitX, y: 0, vx: hitVx, vy: hitVy, ax: aHit.ax, ay: aHit.ay, loss: lossHit });
+          break;
+        }
+      }
+
+      const last = points[points.length - 1];
+      const impactAngle = Math.atan2(-last.vy, last.vx) * RAD2DEG;
+
+      return {
+        points,
+        range: last.x,
+        tFlight: last.t,
+        yMax,
+        tPeak,
+        tDescent: last.t - tPeak,
+        impactAngle
+      };
+    }
+
+    function computeDragMode() {
+      const ideal = integrateRK4Drag('ideal');
+      const linear = integrateRK4Drag('linear');
+      const quadratic = integrateRK4Drag('quadratic');
+
+      // Terminal hızlar
+      const vTermLinear = (state.mass * state.g) / state.b;
+      const vTermQuad = Math.sqrt((state.mass * state.g) / state.c);
+
+      return {
+        points: quadratic.points, // Ana imleç karesel direnç eğrisi üzerinde gezer
+        tMax: Math.max(ideal.tFlight, linear.tFlight, quadratic.tFlight),
+        ideal,
+        linear,
+        quadratic,
+        metrics: {
+          vTermLinear,
+          vTermQuad,
+          idealRange: ideal.range,
+          linearRange: linear.range,
+          quadRange: quadratic.range,
+          quadImpactAngle: quadratic.impactAngle,
+          quadTPeak: quadratic.tPeak,
+          quadTDescent: quadratic.tDescent
+        }
+      };
+    }
+
+    /**
+     * MOD 4: Esnek / Esnek Olmayan Sekme ve Enerji Kaybı
+     * Yatay veya eğimli düzlem üzerinde ardışık çarpışmalar
+     */
+    function computeBounceMode() {
+      const { v0, theta, g, restitution, bounceBeta } = state;
+      const bt = bounceBeta * DEG2RAD;
+      const th = Math.max(bounceBeta + 2, theta) * DEG2RAD;
+
+      const cosB = Math.cos(bt);
+      const sinB = Math.sin(bt);
+
+      // Eğik düzleme paralel ve dik eksenlerdeki ivmeler
+      const axPrime = -g * sinB;
+      const ayPrime = -g * cosB;
+
+      // Başlangıç hızının düzleme paralel ve dik bileşenleri
+      let vxPrime = v0 * Math.cos(th - bt);
+      let vyPrime = v0 * Math.sin(th - bt);
+      let xPrime = 0;
+      let yPrime = 0;
+
+      const e0 = 0.5 * v0 * v0;
+      const points = [];
+      let totalTime = 0;
+      const maxBounces = 12;
+      const bounceMetrics = [];
+
+      for (let bIdx = 0; bIdx < maxBounces; bIdx++) {
+        if (vyPrime <= 0.08) break; // Artık sekme mikroskobik boyuta indiyse dur
+
+        // Bu sekmenin uçuş süresi
+        const tBounce = (2 * vyPrime) / (g * cosB);
+        const steps = Math.max(25, Math.min(80, Math.round(tBounce * 40)));
+
+        for (let i = 0; i <= steps; i++) {
+          const tau = (tBounce * i) / steps;
+          const xp = xPrime + vxPrime * tau + 0.5 * axPrime * tau * tau;
+          const yp = Math.max(0, vyPrime * tau + 0.5 * ayPrime * tau * tau);
+
+          const vxp = vxPrime + axPrime * tau;
+          const vyp = vyPrime + ayPrime * tau;
+
+          // Laboratuvar koordinatlarına geri dönüş
+          const x = xp * cosB - yp * sinB;
+          const y = xp * sinB + yp * cosB;
+          const vx = vxp * cosB - vyp * sinB;
+          const vy = vxp * sinB + vyp * cosB;
+
+          const eCurr = 0.5 * (vx * vx + vy * vy) + g * y;
+          const loss = Math.max(0, e0 - eCurr);
+
+          points.push({
+            t: totalTime + tau,
+            x,
+            y,
+            vx,
+            vy,
+            ax: 0,
+            ay: -g,
+            loss
+          });
+        }
+
+        const dxPrime = vxPrime * tBounce + 0.5 * axPrime * tBounce * tBounce;
+        bounceMetrics.push({
+          index: bIdx + 1,
+          tBounce,
+          dxPrime
+        });
+
+        // Bir sonraki sekme için konum ve hız güncellemesi
+        xPrime += dxPrime;
+        vxPrime = vxPrime + axPrime * tBounce; // Teğetsel hız korunur (sürtünmesiz zemin)
+        vyPrime = restitution * vyPrime;       // Normal hız e katsayısı ile geri döner
+        totalTime += tBounce;
+      }
+
+      if (points.length === 0) {
+        points.push({ t: 0, x: 0, y: 0, vx: v0 * Math.cos(th), vy: v0 * Math.sin(th), ax: 0, ay: -g, loss: 0 });
+      }
+
+      // Teorik sonsuz sekme toplamları (Yatay zemin beta = 0 için)
+      const v0x = v0 * Math.cos(th);
+      const v0y = v0 * Math.sin(th);
+      const t1 = (2 * v0y) / g;
+      const x1 = v0x * t1;
+      const theoreticalTotalTime = restitution < 0.999 ? t1 / (1 - restitution) : Infinity;
+      const theoreticalTotalDist = restitution < 0.999 ? x1 / (1 - restitution) : Infinity;
+
+      return {
+        points,
+        tMax: Math.max(0.2, totalTime),
+        bounceMetrics,
+        metrics: {
+          t1,
+          x1,
+          theoreticalTotalTime,
+          theoreticalTotalDist,
+          simulatedDist: xPrime,
+          simulatedTime: totalTime,
+          bounceCount: bounceMetrics.length
+        }
+      };
+    }
+
+    /**
+     * Aktif moda göre simülasyonu yeniden hesaplar ve durumu günceller
+     */
+    function recalculateSimulation(resetTime = false) {
+      if (state.mode === 'inclined') {
+        state.simData = computeInclinedPlane();
+      } else if (state.mode === 'envelope') {
+        state.simData = computeEnvelope();
+      } else if (state.mode === 'drag') {
+        state.simData = computeDragMode();
+      } else if (state.mode === 'bounce') {
+        state.simData = computeBounceMode();
+      }
+
+      state.tMax = state.simData.tMax;
+      if (resetTime || state.t > state.tMax) {
+        state.t = 0;
+      }
+      updateSummaryBox();
+      updateTelemetryUI();
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. HTML5 CANVAS GÖRSELLEŞTİRME MOTORU
+    // --------------------------------------------------------------------------
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+
+    let canvasWidth = 800;
+    let canvasHeight = 480;
+
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /**
+     * Dünya koordinatlarını (metre) piksel koordinatlarına dönüştürür
+     */
+    function getWorldTransform() {
+      // Yörüngenin sınırlarını hesapla
+      let maxX = 80;
+      let maxY = 45;
+      let minY = -5;
+
+      if (state.simData && state.simData.points) {
+        state.simData.points.forEach((p) => {
+          if (p.x > maxX) maxX = p.x;
+          if (p.y > maxY) maxY = p.y;
+          if (p.y < minY) minY = p.y;
+        });
+      }
+
+      if (state.mode === 'envelope' && state.simData) {
+        maxX = Math.max(maxX, state.simData.metrics.xMaxEnv * 1.1, state.targetX * 1.15);
+        maxY = Math.max(maxY, state.simData.metrics.yVertex * 1.15, state.targetY * 1.15);
+      } else if (state.mode === 'drag' && state.simData) {
+        maxX = Math.max(maxX, state.simData.ideal.range * 1.08);
+        maxY = Math.max(maxY, state.simData.ideal.yMax * 1.15);
+      } else if (state.mode === 'bounce' && state.simData && isFinite(state.simData.metrics.theoreticalTotalDist)) {
+        maxX = Math.max(maxX, Math.min(state.simData.metrics.theoreticalTotalDist * 1.05, 350));
+      }
+
+      const marginLeft = 56;
+      const marginRight = 32;
+      const marginTop = 48;
+      const marginBottom = 46;
+
+      const usableW = Math.max(100, canvasWidth - marginLeft - marginRight);
+      const usableH = Math.max(100, canvasHeight - marginTop - marginBottom);
+
+      const spanX = Math.max(20, maxX * 1.08);
+      const spanY = Math.max(15, (maxY - Math.min(0, minY)) * 1.15);
+
+      const baseScale = Math.min(usableW / spanX, usableH / spanY);
+      const scale = baseScale * state.zoom;
+
+      const originX = marginLeft + state.panX;
+      const originY = canvasHeight - marginBottom + Math.min(0, minY) * scale + state.panY;
+
+      return {
+        scale,
+        originX,
+        originY,
+        toScreenX: (wx) => originX + wx * scale,
+        toScreenY: (wy) => originY - wy * scale,
+        toWorldX: (sx) => (sx - originX) / scale,
+        toWorldY: (sy) => (originY - sy) / scale
+      };
+    }
+
+    /**
+     * Ok çizim yardımcısı (Vektörler için)
+     */
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.2, label = '') {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+
+      const angle = Math.atan2(dy, dx);
+      const headLen = Math.min(10, len * 0.35);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText(label, x2 + 6 * Math.cos(angle), y2 + 6 * Math.sin(angle));
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Ana Kanvas Çizim Döngüsü
+     */
+    function renderCanvas() {
+      const tf = getWorldTransform();
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      // Arka plan bilimsel ızgara
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+      bgGrad.addColorStop(0, '#070b14');
+      bgGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      // Akıllı Izgara Aralığı Seçimi
+      const rawStep = 65 / tf.scale;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / mag;
+      const gridStep = norm < 1.5 ? mag : norm < 3.5 ? 2 * mag : norm < 7.5 ? 5 * mag : 10 * mag;
+
+      const worldLeft = tf.toWorldX(0);
+      const worldRight = tf.toWorldX(canvasWidth);
+      const worldBottom = tf.toWorldY(canvasHeight);
+      const worldTop = tf.toWorldY(0);
+
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+
+      // Dikey Izgara Çizgileri
+      const startX = Math.floor(worldLeft / gridStep) * gridStep;
+      for (let gx = startX; gx <= worldRight; gx += gridStep) {
+        const sx = tf.toScreenX(gx);
+        ctx.strokeStyle = Math.abs(gx) < 1e-6 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, canvasHeight);
+        ctx.stroke();
+
+        if (Math.abs(gx) > 1e-6) {
+          ctx.fillText(`${Number(gx.toFixed(1))}m`, sx + 3, Math.min(canvasHeight - 8, Math.max(14, tf.originY + 13)));
+        }
+      }
+
+      // Yatay Izgara Çizgileri
+      const startY = Math.floor(worldBottom / gridStep) * gridStep;
+      for (let gy = startY; gy <= worldTop; gy += gridStep) {
+        const sy = tf.toScreenY(gy);
+        ctx.strokeStyle = Math.abs(gy) < 1e-6 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(canvasWidth, sy);
+        ctx.stroke();
+
+        if (Math.abs(gy) > 1e-6) {
+          ctx.fillText(`${Number(gy.toFixed(1))}m`, Math.max(6, tf.originX - 38), sy - 3);
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // MODA ÖZEL ZEMİN VE REFERANS EĞRİLERİ
+      // ----------------------------------------------------------------------
+      if (state.mode === 'inclined') {
+        const bt = state.beta * DEG2RAD;
+        const x1 = -50;
+        const x2 = 500;
+        const y1 = x1 * Math.tan(bt);
+        const y2 = x2 * Math.tan(bt);
+
+        // Eğik düzlem dolgu alanı
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tf.toScreenX(x1), tf.toScreenY(y1));
+        ctx.lineTo(tf.toScreenX(x2), tf.toScreenY(y2));
+        ctx.lineTo(tf.toScreenX(x2), canvasHeight + 100);
+        ctx.lineTo(tf.toScreenX(x1), canvasHeight + 100);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+        ctx.fill();
+
+        // Eğik düzlem çizgisi
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(tf.toScreenX(x1), tf.toScreenY(y1));
+        ctx.lineTo(tf.toScreenX(x2), tf.toScreenY(y2));
+        ctx.stroke();
+        ctx.restore();
+
+        // Döndürülmüş koordinat eksenleri (x', y')
+        if (state.showRotatedAxes) {
+          const axisLen = 45;
+          const ox = tf.toScreenX(0);
+          const oy = tf.toScreenY(0);
+          const xPrimeEndX = tf.toScreenX(axisLen * Math.cos(bt));
+          const xPrimeEndY = tf.toScreenY(axisLen * Math.sin(bt));
+          const yPrimeEndX = tf.toScreenX(-axisLen * Math.sin(bt));
+          const yPrimeEndY = tf.toScreenY(axisLen * Math.cos(bt));
+
+          drawArrow(ctx, ox, oy, xPrimeEndX, xPrimeEndY, 'rgba(245, 158, 11, 0.7)', 1.5, "x'");
+          drawArrow(ctx, ox, oy, yPrimeEndX, yPrimeEndY, 'rgba(245, 158, 11, 0.7)', 1.5, "y'");
+        }
+
+        // Çarpma noktası işaretçisi
+        if (state.simData) {
+          const { hitX, hitY } = state.simData.metrics;
+          const hx = tf.toScreenX(hitX);
+          const hy = tf.toScreenY(hitY);
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (state.mode === 'envelope' && state.simData) {
+        // Yörünge Ailesi
+        if (state.showFamilyCurves) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1.2;
+          state.simData.family.forEach((fam) => {
+            ctx.beginPath();
+            fam.points.forEach((pt, idx) => {
+              const sx = tf.toScreenX(pt.x);
+              const sy = tf.toScreenY(pt.y);
+              if (idx === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            });
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Güvenlik Parabolü (Zarf Eğrisi)
+        ctx.save();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        state.simData.envPoints.forEach((pt, idx) => {
+          const sx = tf.toScreenX(pt.x);
+          const sy = tf.toScreenY(pt.y);
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Hedef noktaya ulaşan alt ve üst yörüngeler
+        const trajColors = ['#10b981', '#a855f7'];
+        state.simData.targetTrajectories.forEach((tr, idx) => {
+          ctx.save();
+          ctx.strokeStyle = trajColors[idx % 2];
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          tr.points.forEach((pt, i) => {
+            const sx = tf.toScreenX(pt.x);
+            const sy = tf.toScreenY(pt.y);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Hedef Noktası (Target Crosshair)
+        const tx = tf.toScreenX(state.targetX);
+        const ty = tf.toScreenY(state.targetY);
+        const reachable = state.simData.targetAngles.length > 0;
+        ctx.save();
+        ctx.strokeStyle = reachable ? '#10b981' : '#f43f5e';
+        ctx.fillStyle = reachable ? 'rgba(16, 185, 129, 0.25)' : 'rgba(244, 63, 94, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(tx - 14, ty);
+        ctx.lineTo(tx + 14, ty);
+        ctx.moveTo(tx, ty - 14);
+        ctx.lineTo(tx, ty + 14);
+        ctx.stroke();
+
+        ctx.fillStyle = reachable ? '#34d399' : '#fb7185';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText(`Hedef (${state.targetX.toFixed(1)}, ${state.targetY.toFixed(1)})`, tx + 12, ty - 10);
+        ctx.restore();
+      } else if (state.mode === 'drag' && state.simData) {
+        // 1. İdeal (Sürtünmesiz) Yörünge
+        drawTrajectoryPolyline(state.simData.ideal.points, tf, 'rgba(148, 163, 184, 0.55)', 1.8, [5, 5]);
+        // 2. Doğrusal Hava Direnci (-bv)
+        drawTrajectoryPolyline(state.simData.linear.points, tf, '#f59e0b', 2.2, []);
+      } else if (state.mode === 'bounce') {
+        // Eğimli veya yatay zemin çizgisi
+        const bt = state.bounceBeta * DEG2RAD;
+        ctx.save();
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(tf.toScreenX(-20), tf.toScreenY(-20 * Math.tan(bt)));
+        ctx.lineTo(tf.toScreenX(500), tf.toScreenY(500 * Math.tan(bt)));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ----------------------------------------------------------------------
+      // ANA AKTİF YÖRÜNGE ÇİZİMİ
+      // ----------------------------------------------------------------------
+      if (state.simData && state.simData.points) {
+        const mainColor = state.mode === 'drag' ? '#f43f5e' : '#38bdf8';
+        drawTrajectoryPolyline(state.simData.points, tf, mainColor, 2.8, []);
+
+        // Stroboskopik İzler (Eşit zaman aralıkları)
+        if (state.showStrobe) {
+          const dtStrobe = 0.25;
+          ctx.save();
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+          for (let ts = dtStrobe; ts <= state.t; ts += dtStrobe) {
+            const sp = interpolateTrajectory(state.simData.points, ts);
+            if (sp) {
+              ctx.beginPath();
+              ctx.arc(tf.toScreenX(sp.x), tf.toScreenY(sp.y), 2.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        // --------------------------------------------------------------------
+        // ANLIK CİSİM, VEKTÖRLER VE EĞRİLİK ÇEMBERİ
+        // --------------------------------------------------------------------
+        const curr = interpolateTrajectory(state.simData.points, state.t);
+        if (curr) {
+          const cx = tf.toScreenX(curr.x);
+          const cy = tf.toScreenY(curr.y);
+          const speed = Math.hypot(curr.vx, curr.vy);
+
+          // Teğetsel (a_t) ve Normal (a_n) İvme Hesabı
+          let at = 0;
+          let an = 0;
+          let tx = 1, ty = 0;
+          let nx = 0, ny = -1;
+
+          if (speed > 1e-5) {
+            tx = curr.vx / speed;
+            ty = curr.vy / speed;
+            // Teğetsel ivme: a . t_hat
+            at = curr.ax * tx + curr.ay * ty;
+            // Normal vektör (ivmenin teğetsel bileşenden arındırılmış yönü)
+            const anx = curr.ax - at * tx;
+            const any = curr.ay - at * ty;
+            an = Math.hypot(anx, any);
+            if (an > 1e-6) {
+              nx = anx / an;
+              ny = any / an;
+            }
+          }
+
+          // Eğrilik Çemberi (Osculating Circle): R = v^2 / a_n
+          if (state.showOsculating && an > 1e-4 && speed > 0.2) {
+            const R = (speed * speed) / an;
+            const centerWorldX = curr.x + nx * R;
+            const centerWorldY = curr.y + ny * R;
+            const scx = tf.toScreenX(centerWorldX);
+            const scy = tf.toScreenY(centerWorldY);
+            const screenR = R * tf.scale;
+
+            if (screenR < 4000) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+              ctx.setLineDash([4, 4]);
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(scx, scy, screenR, 0, Math.PI * 2);
+              ctx.stroke();
+
+              // Yarıçap çizgisi
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(scx, scy);
+              ctx.stroke();
+
+              ctx.fillStyle = '#38bdf8';
+              ctx.beginPath();
+              ctx.arc(scx, scy, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          // Hız Vektörü (v)
+          if (state.showVelVec && speed > 0.1) {
+            const vScale = 2.2;
+            drawArrow(ctx, cx, cy, cx + curr.vx * vScale, cy - curr.vy * vScale, '#10b981', 2.4, 'v');
+          }
+
+          // Teğetsel ve Normal İvme Vektörleri
+          if (state.showAccVec) {
+            const aScale = 5.5;
+            if (Math.abs(at) > 0.05) {
+              drawArrow(ctx, cx, cy, cx + at * tx * aScale, cy - at * ty * aScale, '#f59e0b', 2.1, 'a_t');
+            }
+            if (an > 0.05) {
+              drawArrow(ctx, cx, cy, cx + an * nx * aScale, cy - an * ny * aScale, '#f43f5e', 2.1, 'a_n');
+            }
+          }
+
+          // Mermi / Parçacık Küresi
+          ctx.save();
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = mainColor;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawTrajectoryPolyline(points, tf, color, width, dash) {
+      if (!points || points.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        const sx = tf.toScreenX(pt.x);
+        const sy = tf.toScreenY(pt.y);
+        if (idx === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. TELEMETRİ, ENERJİ BARLARI VE ÖZET GÜNCELLEME
+    // --------------------------------------------------------------------------
+    function updateTelemetryUI() {
+      if (!state.simData || !state.simData.points) return;
+      const curr = interpolateTrajectory(state.simData.points, state.t);
+      if (!curr) return;
+
+      const speed = Math.hypot(curr.vx, curr.vy);
+      let at = 0;
+      let an = 0;
+      if (speed > 1e-5) {
+        const tx = curr.vx / speed;
+        const ty = curr.vy / speed;
+        at = curr.ax * tx + curr.ay * ty;
+        const anx = curr.ax - at * tx;
+        const any = curr.ay - at * ty;
+        an = Math.hypot(anx, any);
+      }
+
+      const radius = an > 1e-4 ? (speed * speed) / an : Infinity;
+
+      document.getElementById('hud-time').textContent = state.t.toFixed(2);
+      document.getElementById('hud-scale').textContent = `${state.zoom.toFixed(1)}x`;
+      document.getElementById('time-scrubber').value = Math.round((state.t / state.tMax) * 1000);
+
+      document.getElementById('tel-pos').textContent = `${curr.x.toFixed(1)}, ${curr.y.toFixed(1)} m`;
+      document.getElementById('tel-speed').textContent = `${speed.toFixed(2)} m/s`;
+      document.getElementById('tel-at').textContent = `${at.toFixed(2)} m/s²`;
+      document.getElementById('tel-an').textContent = `${an.toFixed(2)} m/s²`;
+      document.getElementById('tel-radius').textContent = isFinite(radius) ? `${radius.toFixed(1)} m` : '∞';
+
+      // Birim kütle başına enerjiler (J/kg)
+      const e0 = 0.5 * state.v0 * state.v0;
+      const ke = 0.5 * speed * speed;
+      const pe = Math.max(0, state.g * curr.y);
+      const loss = Math.max(0, curr.loss || 0);
+      const normBase = Math.max(e0, ke + pe + loss, 1);
+
+      document.getElementById('tel-etot').textContent = `E₀ = ${e0.toFixed(1)} J/kg`;
+      document.getElementById('bar-ke-val').textContent = `${ke.toFixed(1)} J/kg`;
+      document.getElementById('bar-pe-val').textContent = `${pe.toFixed(1)} J/kg`;
+      document.getElementById('bar-loss-val').textContent = `${loss.toFixed(1)} J/kg`;
+
+      document.getElementById('bar-ke').style.width = `${Math.min(100, (ke / normBase) * 100)}%`;
+      document.getElementById('bar-pe').style.width = `${Math.min(100, (pe / normBase) * 100)}%`;
+      document.getElementById('bar-loss').style.width = `${Math.min(100, (loss / normBase) * 100)}%`;
+    }
+
+    function updateSummaryBox() {
+      const box = document.getElementById('mode-summary-box');
+      const m = state.simData.metrics;
+
+      if (state.mode === 'inclined') {
+        box.innerHTML = `
+          <div class="font-semibold text-amber-500 mb-1">Eğik Düzlem Analitik Sonuçları:</div>
+          <div class="flex justify-between"><span>Eğik Düzlem Menzili ($R_{eğik}$):</span><strong class="font-mono">${m.rangeIncline.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Uçuş Süresi ($T$):</span><strong class="font-mono">${m.T.toFixed(2)} s</strong></div>
+          <div class="flex justify-between"><span>Optimal Açı ($45^\circ + \beta/2$):</span><strong class="font-mono text-sky-400">${m.optimalThetaDeg.toFixed(1)}°</strong></div>
+          <div class="flex justify-between"><span>Teorik Maks. Menzil ($R_{max}$):</span><strong class="font-mono">${m.maxRangePossible.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Düzleme Çarpma Açısı:</span><strong class="font-mono">${Math.abs(m.impactAnglePlane).toFixed(1)}°</strong></div>
+        `;
+      } else if (state.mode === 'envelope') {
+        const solText = m.targetAngles.length === 0
+          ? '<span class="text-rose-400 font-semibold">Ulaşılamaz (Zarf Dışında)</span>'
+          : m.targetAngles.length === 1
+          ? `<span class="text-amber-400 font-mono font-semibold">1 Çözüm: ${m.targetAngles[0].toFixed(1)}°</span>`
+          : `<span class="text-emerald-400 font-mono font-semibold">${m.targetAngles[0].toFixed(1)}° (Alt) / ${m.targetAngles[1].toFixed(1)}° (Üst)</span>`;
+
+        box.innerHTML = `
+          <div class="font-semibold text-rose-400 mb-1">Güvenlik Parabolü &amp; Hedef Analizi:</div>
+          <div class="flex justify-between"><span>Zarf Tepe Yüksekliği ($y_{max}$):</span><strong class="font-mono">${m.yVertex.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Zarf Yatay Menzili ($x_{max}$):</span><strong class="font-mono">${m.xMaxEnv.toFixed(2)} m</strong></div>
+          <div class="flex justify-between items-center pt-1 border-t border-slate-200 dark:border-slate-700">
+            <span>Hedef Çözümleri:</span>${solText}
+          </div>
+        `;
+      } else if (state.mode === 'drag') {
+        box.innerHTML = `
+          <div class="font-semibold text-rose-400 mb-1">Karşılaştırmalı Menzil &amp; Terminal Hız (RK4):</div>
+          <div class="flex justify-between"><span class="text-slate-400">İdeal Menzil (Sürtünmesiz):</span><strong class="font-mono">${m.idealRange.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span class="text-amber-400">Doğrusal Direnç Menzili:</span><strong class="font-mono">${m.linearRange.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span class="text-rose-400">Karesel Direnç Menzili:</span><strong class="font-mono">${m.quadRange.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Terminal Hız ($v_{t, karesel}$):</span><strong class="font-mono text-sky-400">${m.vTermQuad.toFixed(2)} m/s</strong></div>
+          <div class="flex justify-between"><span>Çıkış / İniş Süresi (Karesel):</span><strong class="font-mono">${m.quadTPeak.toFixed(2)}s / ${m.quadTDescent.toFixed(2)}s</strong></div>
+          <div class="flex justify-between"><span>Düşüş Açısı ($\theta_{iniş} > \theta_0$):</span><strong class="font-mono">${m.quadImpactAngle.toFixed(1)}°</strong></div>
+        `;
+      } else if (state.mode === 'bounce') {
+        const totD = isFinite(m.theoreticalTotalDist) ? `${m.theoreticalTotalDist.toFixed(2)} m` : '∞';
+        const totT = isFinite(m.theoreticalTotalTime) ? `${m.theoreticalTotalTime.toFixed(2)} s` : '∞';
+        box.innerHTML = `
+          <div class="font-semibold text-emerald-400 mb-1">Geometrik Seri &amp; Sekme Analizi:</div>
+          <div class="flex justify-between"><span>İlk Sekme Menzili ($x_1$):</span><strong class="font-mono">${m.x1.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Teorik Toplam Yol ($\beta=0$):</span><strong class="font-mono text-sky-400">${totD}</strong></div>
+          <div class="flex justify-between"><span>Teorik Toplam Süre ($\beta=0$):</span><strong class="font-mono">${totT}</strong></div>
+          <div class="flex justify-between"><span>Simüle Edilen Yol (${m.bounceCount} sekme):</span><strong class="font-mono">${m.simulatedDist.toFixed(2)} m</strong></div>
+        `;
+      }
+      renderMath(box);
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. TEORİK TÜRETMELER VE OLİMPİYAT SORU ATÖLYESİ İÇERİĞİ
+    // --------------------------------------------------------------------------
+    const THEORY_CONTENT = {
+      inclined: `
+        <h3 class="text-sm font-bold text-sky-400">1. Döndürülmüş Koordinat Sistemi Yaklaşımı</h3>
+        <p>Eğik düzlem açısı $\\beta$ ve yatayla yapılan atış açısı $\\theta$ iken, koordinat eksenlerini eğik düzleme paralel ($x'$) ve dik ($y'$) olacak şekilde $\\beta$ kadar döndürmek problemi iki bağımsız 1-boyutlu sabit ivmeli harekete indirger:</p>
+        $$v_{0x'} = v_0 \\cos(\\theta - \\beta), \\qquad v_{0y'} = v_0 \\sin(\\theta - \\beta)$$
+        $$g_{x'} = -g \\sin\\beta, \\qquad g_{y'} = -g \\cos\\beta$$
+        <h3 class="text-sm font-bold text-sky-400">2. Uçuş Süresi ve Eğik Düzlem Menzili</h3>
+        <p>Cisim eğik düzleme çarptığında $y'(T) = 0$ koşulu sağlanır:</p>
+        $$y'(T) = v_0 \\sin(\\theta - \\beta) T - \\frac{1}{2} g \\cos\\beta \\, T^2 = 0 \\implies T = \\frac{2 v_0 \\sin(\\theta - \\beta)}{g \\cos\\beta}$$
+        <p>Bu uçuş süresi $x'(T)$ denkleminde yerine konur ve trigonometrik çarpım-toplam dönüşümü ($2\\sin A \\cos B = \\sin(A+B) + \\sin(A-B)$) uygulanırsa:</p>
+        $$R_{\\text{eğik}} = \\frac{v_0^2}{g \\cos^2\\beta} \\left[ \\sin(2\\theta - \\beta) - \\sin\\beta \\right]$$
+        <h3 class="text-sm font-bold text-amber-400">3. Maksimum Menzil Koşulu</h3>
+        <p>$R_{\\text{eğik}}$ ifadesinin maksimum olması için $\\sin(2\\theta - \\beta) = 1$ olmalıdır:</p>
+        $$2\\theta_{\\text{opt}} - \\beta = \\frac{\\pi}{2} \\implies \\theta_{\\text{opt}} = \\frac{\\pi}{4} + \\frac{\\beta}{2}, \\qquad R_{\\max} = \\frac{v_0^2}{g(1 + \\sin\\beta)}$$
+        <p class="text-xs text-slate-400"><strong>Olimpiyat İpucu:</strong> Maksimum menzil anında ilk hız vektörü $\\vec{v}_0$ ile çarpma hızı vektörü $\\vec{v}_{\\text{son}}$ birbirine <strong>dik</strong>tir ($\\vec{v}_0 \\cdot \\vec{v}_{\\text{son}} = 0$).</p>
+      `,
+      envelope: `
+        <h3 class="text-sm font-bold text-rose-400">1. Yörünge Denkleminin Parametrik Dönüşümü</h3>
+        <p>Hava direncinin olmadığı ortamda yörünge denklemi $u = \\tan\\theta$ değişken değiştirmesi ile $u$'ya göre ikinci dereceden bir denkleme dönüştürülebilir ($1 + \\tan^2\\theta = \\sec^2\\theta$):</p>
+        $$y = x \\tan\\theta - \\frac{g x^2}{2 v_0^2}(1 + \\tan^2\\theta) \\implies \\left(\\frac{g x^2}{2 v_0^2}\\right) u^2 - x u + \\left(y + \\frac{g x^2}{2 v_0^2}\\right) = 0$$
+        <h3 class="text-sm font-bold text-sky-400">2. Güvenlik Parabolü (Zarf Eğrisi) Türetmesi</h3>
+        <p>Verilen bir $(x_T, y_T)$ noktasına $v_0$ ilk hızıyla ulaşılabilmesi için yukarıdaki kuadratik denklemin gerçel köklerinin bulunması gerekir ($\\Delta \\ge 0$):</p>
+        $$\\Delta = (-x)^2 - 4 \\left(\\frac{g x^2}{2 v_0^2}\\right) \\left(y + \\frac{g x^2}{2 v_0^2}\\right) \\ge 0$$
+        <p>Her iki taraf $x^2 > 0$ ile sadeleştirildiğinde, erişilebilir bölgenin üst sınırını belirleyen <strong>Güvenlik Parabolü</strong> elde edilir:</p>
+        $$y \\le \\frac{v_0^2}{2g} - \\frac{g x^2}{2 v_0^2}$$
+        <ul class="list-disc pl-5 text-xs space-y-1">
+          <li><strong>$\\Delta > 0$:</strong> Hedef parabolün içindedir; biri <em>alt yörünge</em>, diğeri <em>üst yörünge</em> olmak üzere 2 farklı atış açısı mevcuttur.</li>
+          <li><strong>$\\Delta = 0$:</strong> Hedef tam olarak güvenlik parabolü üzerindedir; tek bir optimal açı ile ulaşılır.</li>
+          <li><strong>$\\Delta < 0$:</strong> Hedef parabolün dışındadır; hiçbir açıyla ulaşılamaz.</li>
+        </ul>
+      `,
+      drag: `
+        <h3 class="text-sm font-bold text-rose-400">1. Doğrusal ve Karesel Direnç Modelleri</h3>
+        <p>Gerçek atmosferik koşullarda hareket eden bir cisme etkiyen net kuvvet, Reynolds sayısına bağlı olarak doğrusal ($\\vec{F}_d = -b\\vec{v}$) veya karesel ($\\vec{F}_d = -c|\\vec{v}|\\vec{v}$) direnç içerir:</p>
+        $$m\\frac{d\\vec{v}}{dt} = m\\vec{g} - c|\\vec{v}|\\vec{v}$$
+        <p>Karesel dirençte $x$ ve $y$ hareket denklemleri $|\\vec{v}| = \\sqrt{v_x^2 + v_y^2}$ terimi nedeniyle <strong>birbirine kenetlenmiştir (coupled)</strong> ve analitik kapalı çözümü yoktur. Bu nedenle simülasyonda 4. Derece Runge-Kutta (RK4) integrasyonu kullanılır.</p>
+        <h3 class="text-sm font-bold text-sky-400">2. Olimpiyat Problemlerinde Kritik Gözlemler</h3>
+        <ul class="list-disc pl-5 text-xs space-y-1.5">
+          <li><strong>Terminal Hız ($v_t$):</strong> Düşey düşüşte net kuvvet sıfırlandığında ulaşılır: $v_{t,\\text{doğrusal}} = \\frac{mg}{b}$ ve $v_{t,\\text{karesel}} = \\sqrt{\\frac{mg}{c}}$.</li>
+          <li><strong>Asimetrik Yörünge ve Süreler:</strong> Çıkışta hem yerçekimi hem hava direnci aşağı yönlüyken, inişte direnç yukarı yönlüdür. Ortalama hız çıkışta daha büyük olduğu için <strong>çıkış süresi iniş süresinden kısadır</strong> ($t_{\\text{çıkış}} < t_{\\text{iniş}}$).</li>
+          <li><strong>Optimal Açının Kayması:</strong> Yatay hız sürekli azaldığı için havada kalma süresini kısaltıp yatay mesafeyi korumak avantajlı hale gelir; bu nedenle maksimum menzil açısı daima $\\theta_{\\text{opt}} < 45^\\circ$ olur.</li>
+        </ul>
+      `,
+      bounce: `
+        <h3 class="text-sm font-bold text-emerald-400">1. Çarpışma Katsayısı ($e$) ve Geometrik Seri</h3>
+        <p>Yatay ve sürtünmesiz bir zemine $v_{0y} = v_0 \\sin\\theta$ düşey hızıyla çarpan bir top, çarpışma katsayısı $e \\in [0, 1)$ ile sektiğinde her çarpışmada düşey hız bileşeni $e$ katına iner ($v_{n,y} = e^n v_{0y}$), yatay hız $v_{0x} = v_0 \\cos\\theta$ ise korunur:</p>
+        $$t_n = e^{n-1} t_1, \\qquad x_n = v_{0x} t_n = e^{n-1} x_1 \\quad \\left(t_1 = \\frac{2 v_0 \\sin\\theta}{g}, \\; x_1 = \\frac{v_0^2 \\sin 2\\theta}{g}\\right)$$
+        <p>Sonsuz sekme boyunca toplam uçuş süresi ve toplam yatay yol yakınsak geometrik seri oluşturur:</p>
+        $$T_{\\text{toplam}} = \\sum_{n=1}^{\\infty} t_n = \\frac{t_1}{1 - e}, \\qquad X_{\\text{toplam}} = \\sum_{n=1}^{\\infty} x_n = \\frac{x_1}{1 - e}$$
+        <h3 class="text-sm font-bold text-sky-400">2. Anlık Eğrilik Yarıçapı ($R$)</h3>
+        <p>Yörüngenin herhangi bir noktasında merkezcil (normal) ivme $a_n = \\frac{v^2}{R}$ bağıntısını sağlar. Eğim açısı $\\alpha$ olan bir noktada $a_n = g \\cos\\alpha$ olduğundan:</p>
+        $$R = \\frac{v^2}{g \\cos\\alpha} \\implies R_{\\min} = \\frac{v_0^2 \\cos^2\\theta}{g} \\; (\\text{Tepe noktasında})$$
+      `
+    };
+
+    const OLYMPIAD_PROBLEMS = [
+      {
+        id: 1,
+        badge: 'TÜBİTAK 1. Aşama',
+        title: 'Eğik Düzlemde Dik Çarpma ve Maksimum Menzil',
+        mode: 'inclined',
+        preset: { v0: 40, theta: 60, beta: 30, g: 10 },
+        question:
+          'Eğim açısı $\\beta = 30^\\circ$ olan bir eğik düzlemin tabanından $v_0 = 40\\,\\text{m/s}$ ilk hızla yukarı doğru eğik atılan bir cisim, eğik düzleme <strong>dik</strong> olarak çarpmaktadır ($g = 10\\,\\text{m/s}^2$). Buna göre cismin yatayla yaptığı atış açısı $\\theta$ kaç derecedir ve eğik düzlem boyunca aldığı yol kaç metredir?',
+        hint:
+          'Döndürülmüş koordinat sisteminde ($x\', y\'$) eğik düzleme dik çarpma koşulu, çarpma anında düzleme paralel hız bileşeninin sıfır olmasıdır: $v_{x\'}(T) = v_0 \\cos(\\theta - \\beta) - (g \\sin\\beta) T = 0$.',
+        solution: `
+          <p>Eğik düzleme paralel ve dik eksenlerde hareket denklemlerini yazalım ($\\alpha = \\theta - \\beta$ bağıl atış açısı olsun):</p>
+          $$T = \\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}$$
+          <p>Dik çarpma anında $v_{x'}(T) = 0$ olmalıdır:</p>
+          $$v_0 \\cos\\alpha - g \\sin\\beta \\left(\\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}\\right) = 0 \\implies \\cot\\alpha = 2 \\tan\\beta$$
+          <p>$\\beta = 30^\\circ$ için $\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}$ olduğundan $\\tan\\alpha = \\frac{\\sqrt{3}}{2} \\implies \\alpha \\approx 40.89^\\circ$ ve yatayla yapılan açı $\\theta = 30^\\circ + 40.89^\\circ = \\mathbf{70.89^\\circ}$ bulunur. Eğik düzlem menzili ise $R_{\\text{eğik}} \\approx \\mathbf{121.2\\,\\text{m}}$ olur.</p>
+        `
+      },
+      {
+        id: 2,
+        badge: 'IPhO Klasik',
+        title: 'Güvenlik Parabolü ve Yörünge Kesişimi',
+        mode: 'envelope',
+        preset: { v0: 30, theta: 45, targetX: 60, targetY: 20, g: 10 },
+        question:
+          'Orijinden $v_0 = 30\\,\\text{m/s}$ hızla fırlatılan bir merminin $(x_T, y_T) = (60\\,\\text{m}, 20\\,\\text{m})$ koordinatındaki bir insansız hava aracını vurması istenmektedir ($g = 10\\,\\text{m/s}^2$). Bu hedefe ulaşabilen iki farklı atış açısının ($\\theta_1$ ve $\\theta_2$) toplamı $\\theta_1 + \\theta_2$ kaç derecedir?',
+        hint:
+          'Kuadratik denklemde kökler toplamını ($u_1 + u_2 = \\tan\\theta_1 + \\tan\\theta_2$) ve kökler çarpımını ($u_1 u_2 = \\tan\\theta_1 \\tan\\theta_2$) kullanarak $\\tan(\\theta_1 + \\theta_2)$ ifadesini hesaplayın.',
+        solution: `
+          <p>$u = \\tan\\theta$ için yörünge denklemi:</p>
+          $$\\left(\\frac{g x_T^2}{2 v_0^2}\\right) u^2 - x_T u + \\left(y_T + \\frac{g x_T^2}{2 v_0^2}\\right) = 0$$
+          <p>Vieta formüllerinden kökler toplamı ve çarpımı:</p>
+          $$u_1 + u_2 = \\frac{2 v_0^2}{g x_T}, \\qquad u_1 u_2 = 1 + \\frac{2 v_0^2 y_T}{g x_T^2}$$
+          <p>Toplam formülünden $\\tan(\\theta_1 + \\theta_2) = \\frac{u_1 + u_2}{1 - u_1 u_2} = -\\frac{x_T}{y_T} = -\\frac{60}{20} = -3$ elde edilir. Buradan $\\theta_1 + \\theta_2 = 180^\\circ - \\arctan(3) \\approx \\mathbf{108.43^\\circ}$ bulunur.</p>
+        `
+      },
+      {
+        id: 3,
+        badge: 'TÜBİTAK 2. Aşama',
+        title: 'Eğrilik Yarıçapı ve Normal İvme Oranı',
+        mode: 'inclined',
+        preset: { v0: 50, theta: 60, beta: 0, g: 10 },
+        question:
+          'Yatay düzlemden $\\theta = 60^\\circ$ açıyla atılan bir cismin fırlatıldığı andaki yörünge eğrilik yarıçapı $R_0$'
+          + ' ile yörüngenin en tepe noktasındaki eğrilik yarıçapı $R_{\\text{tepe}}$ arasındaki oran $R_0 / R_{\\text{tepe}}$ nedir?',
+        hint:
+          'Eğrilik yarıçapı $R = v^2 / a_n$ formülüyle verilir. Atış anında merkezcil ivme $a_{n,0} = g\\cos\\theta$, tepe noktasında ise $a_{n,\\text{tepe}} = g$ değerine eşittir.',
+        solution: `
+          <p>Atış anında hız $v_0$, merkezcil ivme $a_{n,0} = g \\cos 60^\\circ$ olduğundan:</p>
+          $$R_0 = \\frac{v_0^2}{g \\cos 60^\\circ}$$
+          <p>Tepe noktasında hız yalnızca yatay bileşenden oluşur ($v_{\\text{tepe}} = v_0 \\cos 60^\\circ$) ve yerçekimi tamamen yörüngeye diktir ($a_{n,\\text{tepe}} = g$):</p>
+          $$R_{\\text{tepe}} = \\frac{(v_0 \\cos 60^\\circ)^2}{g} = \\frac{v_0^2 \\cos^2 60^\\circ}{g}$$
+          <p>İki ifade oranlanırsa: $\\frac{R_0}{R_{\\text{tepe}}} = \\frac{1}{\\cos^3 60^\\circ} = \\frac{1}{(1/2)^3} = \\mathbf{8}$ bulunur.</p>
+        `
+      },
+      {
+        id: 4,
+        badge: 'Sayısal & Analitik',
+        title: 'Esnek Olmayan Sekme ve Sonsuz Yol',
+        mode: 'bounce',
+        preset: { v0: 25, theta: 53.13, restitution: 0.6, bounceBeta: 0, g: 10 },
+        question:
+          'Yatay zeminden $v_0 = 25\\,\\text{m/s}$ hız ve $\\sin\\theta = 0.8$ ($\\theta \\approx 53.13^\\circ$) açıyla fırlatılan elastik bir top, zeminle çarpışma katsayısı $e = 0.6$ olacak şekilde ardışık sekmeler yapmaktadır ($g = 10\\,\\text{m/s}^2$). Top tamamen durana kadar yatayda toplam kaç metre yol alır?',
+        hint:
+          'İlk sekme menzili $x_1 = \\frac{2 v_{0x} v_{0y}}{g}$ değerini hesaplayın ve sonsuz geometrik seri toplamı $X_{\\text{toplam}} = \\frac{x_1}{1 - e}$ bağıntısını uygulayın.',
+        solution: `
+          <p>Başlangıç hız bileşenleri: $v_{0x} = 25 \\times 0.6 = 15\\,\\text{m/s}$ ve $v_{0y} = 25 \\times 0.8 = 20\\,\\text{m/s}$.</p>
+          <p>İlk sekmenin uçuş süresi ve yatay menzili:</p>
+          $$t_1 = \\frac{2 v_{0y}}{g} = \\frac{2 \\times 20}{10} = 4\\,\\text{s}, \\qquad x_1 = v_{0x} t_1 = 15 \\times 4 = 60\\,\\text{m}$$
+          <p>Her sekmede yatay menzil $e = 0.6$ oranında azaldığından toplam yatay yol:</p>
+          $$X_{\\text{toplam}} = \\frac{x_1}{1 - e} = \\frac{60}{1 - 0.6} = \\mathbf{150\\,\\text{m}}$$
+        `
+      }
+    ];
+
+    function renderTheoryPanel() {
+      const container = document.getElementById('theory-content');
+      const badge = document.getElementById('theory-badge');
+      const modeNames = {
+        inclined: 'Mod 1: Eğik Düzlem Teorisi',
+        envelope: 'Mod 2: Zarf Parabolü Teorisi',
+        drag: 'Mod 3: RK4 & Hava Direnci Teorisi',
+        bounce: 'Mod 4: Geometrik Seri & Eğrilik Teorisi'
+      };
+      badge.textContent = modeNames[state.mode];
+      container.innerHTML = THEORY_CONTENT[state.mode];
+      renderMath(container);
+    }
+
+    function renderProblemWorkshop() {
+      const selector = document.getElementById('problem-selector');
+      selector.innerHTML = OLYMPIAD_PROBLEMS.map(
+        (p, idx) => `
+        <button data-prob="${idx}" class="prob-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+          idx === state.activeProblemIdx
+            ? 'bg-amber-500 text-white shadow-sm'
+            : 'bg-slate-100 dark:bg-lab-card text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }">
+          Soru ${p.id}
+        </button>
+      `
+      ).join('');
+
+      selector.querySelectorAll('.prob-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeProblemIdx = parseInt(btn.dataset.prob, 10);
+          renderProblemWorkshop();
+        });
+      });
+
+      const prob = OLYMPIAD_PROBLEMS[state.activeProblemIdx];
+      const container = document.getElementById('problem-container');
+      container.innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-lab-card border border-slate-200 dark:border-lab-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
+              ${prob.badge}
+            </span>
+            <button id="btn-load-problem-sim" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+              <span>Parametreleri Simülasyona Yükle</span>
+            </button>
+          </div>
+          <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">${prob.title}</h3>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${prob.question}</p>
+
+          <!-- İpucu & Çözüm Açılır Alanları -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="toggle-hint-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-amber-400 transition-colors">
+              💡 İpucunu Göster / Gizle
+            </button>
+            <button id="toggle-sol-btn" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors">
+              ✓ Adım Adım Analitik Çözüm
+            </button>
+          </div>
+
+          <div id="prob-hint-box" class="hidden p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-slate-700 dark:text-slate-300">
+            <strong>Olimpiyat İpucu:</strong> ${prob.hint}
+          </div>
+
+          <div id="prob-sol-box" class="hidden p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-slate-700 dark:text-slate-200 space-y-2 leading-relaxed">
+            ${prob.solution}
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+      renderMath(container);
+
+      document.getElementById('toggle-hint-btn').addEventListener('click', () => {
+        document.getElementById('prob-hint-box').classList.toggle('hidden');
+      });
+
+      document.getElementById('toggle-sol-btn').addEventListener('click', () => {
+        document.getElementById('prob-sol-box').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-load-problem-sim').addEventListener('click', () => {
+        switchMode(prob.mode);
+        Object.assign(state, prob.preset);
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        syncSlidersFromState();
+        recalculateSimulation(true);
+        state.playing = true;
+        updatePlayPauseButton();
+      });
+    }
+
+    function renderMath(el) {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. KULLANICI ETKİLEŞİMİ VE KONTROL BAĞLANTILARI
+    // --------------------------------------------------------------------------
+    function switchMode(newMode) {
+      state.mode = newMode;
+      state.zoom = 1.0;
+      state.panX = 0;
+      state.panY = 0;
+
+      // Sekme buton stillerini güncelle
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const active = btn.dataset.mode === newMode;
+        btn.className = active
+          ? 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-sky-500 text-white shadow-sm'
+          : 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800';
+      });
+
+      // Mod kontrol panellerini göster/gizle
+      document.getElementById('mode-controls-inclined').classList.toggle('hidden', newMode !== 'inclined');
+      document.getElementById('mode-controls-envelope').classList.toggle('hidden', newMode !== 'envelope');
+      document.getElementById('mode-controls-drag').classList.toggle('hidden', newMode !== 'drag');
+      document.getElementById('mode-controls-bounce').classList.toggle('hidden', newMode !== 'bounce');
+
+      const titles = {
+        inclined: 'Mod 1: Eğik Düzlem Üzerinde Eğik Atış',
+        envelope: 'Mod 2: Güvenlik Parabolü (Zarf Eğrisi)',
+        drag: 'Mod 3: Hava Direnci & Terminal Hız (RK4)',
+        bounce: 'Mod 4: Esnek / Esnek Olmayan Sekme'
+      };
+      document.getElementById('canvas-mode-badge').textContent = titles[newMode];
+
+      renderTheoryPanel();
+      recalculateSimulation(true);
+    }
+
+    function syncSlidersFromState() {
+      document.getElementById('param-v0').value = state.v0;
+      document.getElementById('val-v0').textContent = `${state.v0.toFixed(1)} m/s`;
+
+      document.getElementById('param-theta').value = state.theta;
+      document.getElementById('val-theta').textContent = `${state.theta.toFixed(1)}°`;
+
+      document.getElementById('param-g').value = state.g;
+      document.getElementById('val-g').textContent = `${state.g.toFixed(2)} m/s²`;
+
+      document.getElementById('param-beta').value = state.beta;
+      document.getElementById('val-beta').textContent = `${state.beta >= 0 ? '+' : ''}${state.beta.toFixed(1)}°`;
+
+      document.getElementById('param-tx').value = state.targetX;
+      document.getElementById('val-tx').textContent = `${state.targetX.toFixed(1)} m`;
+
+      document.getElementById('param-ty').value = state.targetY;
+      document.getElementById('val-ty').textContent = `${state.targetY.toFixed(1)} m`;
+
+      document.getElementById('param-mass').value = state.mass;
+      document.getElementById('val-mass').textContent = `${state.mass.toFixed(2)} kg`;
+
+      document.getElementById('param-b').value = state.b;
+      document.getElementById('val-b').textContent = `${state.b.toFixed(2)} kg/s`;
+
+      document.getElementById('param-c').value = state.c;
+      document.getElementById('val-c').textContent = `${state.c.toFixed(3)} kg/m`;
+
+      document.getElementById('param-e').value = state.restitution;
+      document.getElementById('val-e').textContent = `${state.restitution.toFixed(2)}`;
+
+      document.getElementById('param-bounce-beta').value = state.bounceBeta;
+      document.getElementById('val-bounce-beta').textContent = `${state.bounceBeta.toFixed(1)}°`;
+    }
+
+    function bindControlListeners() {
+      // Mod sekmeleri
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      });
+
+      // Tema değiştirici
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // Slider bağlayıcı yardımcı
+      const bindSlider = (id, key, valId, fmt) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          state[key] = parseFloat(el.value);
+          document.getElementById(valId).textContent = fmt(state[key]);
+          recalculateSimulation(false);
+        });
+      };
+
+      bindSlider('param-v0', 'v0', 'val-v0', (v) => `${v.toFixed(1)} m/s`);
+      bindSlider('param-theta', 'theta', 'val-theta', (v) => `${v.toFixed(1)}°`);
+      bindSlider('param-g', 'g', 'val-g', (v) => `${v.toFixed(2)} m/s²`);
+      bindSlider('param-beta', 'beta', 'val-beta', (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}°`);
+      bindSlider('param-tx', 'targetX', 'val-tx', (v) => `${v.toFixed(1)} m`);
+      bindSlider('param-ty', 'targetY', 'val-ty', (v) => `${v.toFixed(1)} m`);
+      bindSlider('param-mass', 'mass', 'val-mass', (v) => `${v.toFixed(2)} kg`);
+      bindSlider('param-b', 'b', 'val-b', (v) => `${v.toFixed(2)} kg/s`);
+      bindSlider('param-c', 'c', 'val-c', (v) => `${v.toFixed(3)} kg/m`);
+      bindSlider('param-e', 'restitution', 'val-e', (v) => `${v.toFixed(2)}`);
+      bindSlider('param-bounce-beta', 'bounceBeta', 'val-bounce-beta', (v) => `${v.toFixed(1)}°`);
+
+      // Checkbox katmanları
+      const bindCheck = (id, key) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state[key] = e.target.checked;
+        });
+      };
+      bindCheck('chk-rotated-axes', 'showRotatedAxes');
+      bindCheck('chk-family-curves', 'showFamilyCurves');
+      bindCheck('chk-vel-vec', 'showVelVec');
+      bindCheck('chk-acc-vec', 'showAccVec');
+      bindCheck('chk-osculating', 'showOsculating');
+      bindCheck('chk-strobe', 'showStrobe');
+
+      // Mod 1 Optimal Açı Butonu
+      document.getElementById('btn-set-optimal-inclined').addEventListener('click', () => {
+        state.theta = 45 + state.beta / 2;
+        syncSlidersFromState();
+        recalculateSimulation(true);
+      });
+
+      // Mod 3 Karesel Dirençte Optimal Açı Bulucu (Altın Oran / Izgara Taraması)
+      document.getElementById('btn-find-optimal-drag').addEventListener('click', () => {
+        let bestAngle = 45;
+        let bestRange = -1;
+        const origTheta = state.theta;
+        for (let ang = 15; ang <= 50; ang += 0.5) {
+          state.theta = ang;
+          const res = integrateRK4Drag('quadratic');
+          if (res.range > bestRange) {
+            bestRange = res.range;
+            bestAngle = ang;
+          }
+        }
+        state.theta = bestAngle;
+        syncSlidersFromState();
+        recalculateSimulation(true);
+      });
+
+      // Parametreleri Sıfırla
+      document.getElementById('reset-params-btn').addEventListener('click', () => {
+        Object.assign(state, {
+          v0: 30,
+          theta: 55,
+          g: 9.81,
+          beta: 20,
+          targetX: 50,
+          targetY: 15,
+          mass: 1.0,
+          b: 0.25,
+          c: 0.015,
+          restitution: 0.75,
+          bounceBeta: 0,
+          zoom: 1.0,
+          panX: 0,
+          panY: 0
+        });
+        syncSlidersFromState();
+        recalculateSimulation(true);
+      });
+
+      // Oynat / Duraklat / Başa Sar / Adım
+      document.getElementById('btn-play-pause').addEventListener('click', () => {
+        if (!state.playing && state.t >= state.tMax - 0.01) {
+          state.t = 0;
+        }
+        state.playing = !state.playing;
+        updatePlayPauseButton();
+      });
+
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        state.t = 0;
+        state.playing = true;
+        updatePlayPauseButton();
+      });
+
+      document.getElementById('btn-step').addEventListener('click', () => {
+        state.playing = false;
+        updatePlayPauseButton();
+        state.t = Math.min(state.tMax, state.t + 0.05);
+        updateTelemetryUI();
+      });
+
+      // Zaman Scrubber
+      document.getElementById('time-scrubber').addEventListener('input', (e) => {
+        state.playing = false;
+        updatePlayPauseButton();
+        state.t = (parseFloat(e.target.value) / 1000) * state.tMax;
+        updateTelemetryUI();
+      });
+
+      // Simülasyon Hızı Butonları
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className =
+              parseFloat(b.dataset.speed) === state.speed
+                ? 'speed-btn px-2 py-1 rounded-lg font-mono bg-sky-500 text-white font-semibold'
+                : 'speed-btn px-2 py-1 rounded-lg font-mono text-slate-600 dark:text-slate-400 hover:text-sky-400';
+          });
+        });
+      });
+
+      // Kanvas Etkileşimi: Zoom, Pan ve Mod 2'de Hedef Seçimi
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        state.zoom = Math.max(0.35, Math.min(6.0, state.zoom * factor));
+        updateTelemetryUI();
+      }, { passive: false });
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (e.button === 2 || e.shiftKey) {
+          state.isDragging = true;
+          state.dragStartX = e.clientX - state.panX;
+          state.dragStartY = e.clientY - state.panY;
+        } else if (state.mode === 'envelope') {
+          const rect = canvas.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const tf = getWorldTransform();
+          state.targetX = Math.max(2, Math.min(200, tf.toWorldX(sx)));
+          state.targetY = Math.max(-40, Math.min(120, tf.toWorldY(sy)));
+          syncSlidersFromState();
+          recalculateSimulation(false);
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (state.isDragging) {
+          state.panX = e.clientX - state.dragStartX;
+          state.panY = e.clientY - state.dragStartY;
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    function updatePlayPauseButton() {
+      const icon = document.getElementById('icon-play-pause');
+      const text = document.getElementById('text-play-pause');
+      if (state.playing) {
+        icon.setAttribute('data-lucide', 'pause');
+        text.textContent = 'Duraklat';
+      } else {
+        icon.setAttribute('data-lucide', 'play');
+        text.textContent = 'Oynat';
+      }
+      lucide.createIcons();
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. ANA ANİMASYON DÖNGÜSÜ (RAF)
+    // --------------------------------------------------------------------------
+    function animationLoop(timestamp) {
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - state.lastFrameTime) / 1000);
+      state.lastFrameTime = timestamp;
+
+      if (state.playing) {
+        state.t += dt * state.speed;
+        if (state.t >= state.tMax) {
+          state.t = state.tMax;
+          state.playing = false;
+          updatePlayPauseButton();
+        }
+        updateTelemetryUI();
+      }
+
+      renderCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    // Sayfa yüklendiğinde başlat
+    window.addEventListener('load', () => {
+      lucide.createIcons();
+      resizeCanvas();
+      bindControlListeners();
+      syncSlidersFromState();
+      renderTheoryPanel();
+      renderProblemWorkshop();
+      recalculateSimulation(true);
+      renderMath(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>
