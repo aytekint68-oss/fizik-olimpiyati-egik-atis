@@ -1571,7 +1571,7 @@
         $$\\Delta = (-x)^2 - 4 \\left(\\frac{g x^2}{2 v_0^2}\\right) \\left(y + \\frac{g x^2}{2 v_0^2}\\right) \\ge 0$$
         <p>Her iki taraf $x^2 > 0$ ile sadeleştirildiğinde, erişilebilir bölgenin üst sınırını belirleyen <strong>Güvenlik Parabolü</strong> elde edilir:</p>
         $$y \\le \\frac{v_0^2}{2g} - \\frac{g x^2}{2 v_0^2}$$
-        <ul class="list-disc pl-5 text-xs space-y-1">
+        <ul class="list-disc pl-5 space-y-1.5">
           <li><strong>$\\Delta > 0$:</strong> Hedef parabolün içindedir; biri <em>alt yörünge</em>, diğeri <em>üst yörünge</em> olmak üzere 2 farklı atış açısı mevcuttur.</li>
           <li><strong>$\\Delta = 0$:</strong> Hedef tam olarak güvenlik parabolü üzerindedir; tek bir optimal açı ile ulaşılır.</li>
           <li><strong>$\\Delta < 0$:</strong> Hedef parabolün dışındadır; hiçbir açıyla ulaşılamaz.</li>
@@ -1583,7 +1583,7 @@
         $$m\\frac{d\\vec{v}}{dt} = m\\vec{g} - c|\\vec{v}|\\vec{v}$$
         <p>Karesel dirençte $x$ ve $y$ hareket denklemleri $|\\vec{v}| = \\sqrt{v_x^2 + v_y^2}$ terimi nedeniyle <strong>birbirine kenetlenmiştir (coupled)</strong> ve analitik kapalı çözümü yoktur. Bu nedenle simülasyonda 4. Derece Runge-Kutta (RK4) integrasyonu kullanılır.</p>
         <h3 class="text-sm font-bold text-sky-400">2. Olimpiyat Problemlerinde Kritik Gözlemler</h3>
-        <ul class="list-disc pl-5 text-xs space-y-1.5">
+        <ul class="list-disc pl-5 space-y-2">
           <li><strong>Terminal Hız ($v_t$):</strong> Düşey düşüşte net kuvvet sıfırlandığında ulaşılır: $v_{t,\\text{doğrusal}} = \\frac{mg}{b}$ ve $v_{t,\\text{karesel}} = \\sqrt{\\frac{mg}{c}}$.</li>
           <li><strong>Asimetrik Yörünge ve Süreler:</strong> Çıkışta hem yerçekimi hem hava direnci aşağı yönlüyken, inişte direnç yukarı yönlüdür. Ortalama hız çıkışta daha büyük olduğu için <strong>çıkış süresi iniş süresinden kısadır</strong> ($t_{\\text{çıkış}} < t_{\\text{iniş}}$).</li>
           <li><strong>Optimal Açının Kayması:</strong> Yatay hız sürekli azaldığı için havada kalma süresini kısaltıp yatay mesafeyi korumak avantajlı hale gelir; bu nedenle maksimum menzil açısı daima $\\theta_{\\text{opt}} < 45^\\circ$ olur.</li>
