@@ -1545,7 +1545,8 @@
         <h3 class="text-sm font-bold text-sky-400">2. Uçuş Süresi ve Eğik Düzlem Menzili</h3>
         <p>Cisim eğik düzleme çarptığında $y'(T) = 0$ koşulu sağlanır:</p>
         $$y'(T) = v_0 \\sin(\\theta - \\beta) T - \\frac{1}{2} g \\cos\\beta \\, T^2 = 0 \\implies T = \\frac{2 v_0 \\sin(\\theta - \\beta)}{g \\cos\\beta}$$
-        <p>Bu uçuş süresi $x'(T)$ denkleminde yerine konur ve trigonometrik çarpım-toplam dönüşümü ($2\\sin A \\cos B = \\sin(A+B) + \\sin(A-B)$) uygulanırsa:</p>
+        <p>Bu uçuş süresi $x'(T)$ denkleminde yerine konur ve aşağıdaki trigonometrik çarpım-toplam dönüşümü uygulanırsa:</p>
+        $$2\\sin A \\cos B = \\sin(A+B) + \\sin(A-B)$$
         $$R_{\\text{eğik}} = \\frac{v_0^2}{g \\cos^2\\beta} \\left[ \\sin(2\\theta - \\beta) - \\sin\\beta \\right]$$
         <h3 class="text-sm font-bold text-amber-400">3. Maksimum Menzil Koşulu</h3>
         <p>$R_{\\text{eğik}}$ ifadesinin maksimum olması için $\\sin(2\\theta - \\beta) = 1$ olmalıdır:</p>
@@ -1554,7 +1555,7 @@
       `,
       envelope: `
         <h3 class="text-sm font-bold text-rose-400">1. Yörünge Denkleminin Parametrik Dönüşümü</h3>
-        <p>Hava direncinin olmadığı ortamda yörünge denklemi $u = \\tan\\theta$ değişken değiştirmesi ile $u$'ya göre ikinci dereceden bir denkleme dönüştürülebilir ($1 + \\tan^2\\theta = \\sec^2\\theta$):</p>
+        <p>Hava direncinin olmadığı ortamda yörünge denklemi $u = \\tan\\theta$ değişken değiştirmesi ve $1 + \\tan^2\\theta = \\sec^2\\theta$ özdeşliği ile $u$'ya göre ikinci dereceden bir denkleme dönüştürülebilir:</p>
         $$y = x \\tan\\theta - \\frac{g x^2}{2 v_0^2}(1 + \\tan^2\\theta) \\implies \\left(\\frac{g x^2}{2 v_0^2}\\right) u^2 - x u + \\left(y + \\frac{g x^2}{2 v_0^2}\\right) = 0$$
         <h3 class="text-sm font-bold text-sky-400">2. Güvenlik Parabolü (Zarf Eğrisi) Türetmesi</h3>
         <p>Verilen bir $(x_T, y_T)$ noktasına $v_0$ ilk hızıyla ulaşılabilmesi için yukarıdaki kuadratik denklemin gerçel köklerinin bulunması gerekir ($\\Delta \\ge 0$):</p>
