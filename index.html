@@ -1228,7 +1228,7 @@
         title: 'Yüksek Bir Duvarın Üzerinden Minimum Hızla Atlama', mode: 'envelope',
         preset: { v0: 25, theta: 58.28, targetX: 40, targetY: 11.25, g: 10 },
         question: 'Yatay düzlemde orijinden $x_T = 40\\,\\text{m}$ uzaklıkta ve yüksekliği $y_T = 11.25\\,\\text{m}$ olan ince bir duvarın üzerinden bir topu geçirebilmek için gereken <strong>minimum</strong> ilk hız $v_{0,\\min}$ kaç $\\text{m/s}$\'dir ($g = 10\\,\\text{m/s}^2$)?',
-        hint: 'Duvarın tepe noktası $(x_T, y_T)$, minimum $v_0$ hızı için tam olarak <strong>Güvenlik Parabolü</strong> üzerinde yer almalıdır: $y_T = \\frac{v_{0,\\min}^2}{2g} - \\frac{g x_T^2}{2 v_{0,\\min}^2}$.',
+        hint: 'Maksimum menzil koşulunda ($\\theta_{\\text{opt}} = 45^\\circ + \\beta/2$) ilk hız vektörü $\\vec{v}_0$ ile son hız vektörü $\\vec{v}_{\\text{son}}$ birbirine diktir ($\\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$).',
         solution: `<p>Minimum hız sınırında $(x_T, y_T)$ noktası zarf eğrisinin üzerinde bulunur:</p>$$\\frac{v_{0,\\min}^2}{g} = y_T + \\sqrt{x_T^2 + y_T^2}$$<p>Verilen değerler yerine konursa ($\\sqrt{40^2 + 11.25^2} = 41.55\\,\\text{m}$):</p>$$v_{0,\\min} = \\sqrt{10 \\times (11.25 + 41.55)} = \\sqrt{528} \\approx \\mathbf{22.98\\,\\text{m/s}}$$`
       },
       {
