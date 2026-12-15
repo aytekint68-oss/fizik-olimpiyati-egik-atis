@@ -764,47 +764,106 @@
 
     function computeBounceMode() {
       const { v0, theta, g, restitution, bounceBeta } = state;
-      const bt = bounceBeta * DEG2RAD, th = Math.max(bounceBeta + 2, theta) * DEG2RAD;
+      const bt = bounceBeta * DEG2RAD;
+      const th = theta * DEG2RAD;
       const cosB = Math.cos(bt), sinB = Math.sin(bt);
-      const axPrime = -g * sinB, ayPrime = -g * cosB;
-      let vxPrime = v0 * Math.cos(th - bt), vyPrime = v0 * Math.sin(th - bt), xPrime = 0;
-      const e0 = 0.5 * v0 * v0, points = [], bounceMetrics = [];
+
+      // Eğik düzleme paralel ve dik ivmeler
+      const axPrime = -g * sinB;
+      const ayPrime = -g * cosB;
+
+      // İlk hızın düzlem eksenlerindeki bileşenleri
+      let vxPrime = v0 * Math.cos(th - bt);
+      let vyPrime = v0 * Math.sin(th - bt);
+      if (vyPrime < 0.1) vyPrime = 0.1;
+
+      let xPrime = 0;
+      const e0 = 0.5 * v0 * v0;
+      const points = [];
+      const bounceSegments = [];
+      const bounceMetrics = [];
       let totalTime = 0;
 
-      for (let bIdx = 0; bIdx < 12; bIdx++) {
+      // Tam esnek ve eğimli durumda ilk 4 sekmeyi odakla, sönümlü durumda 10 sekme
+      const maxBounces = (restitution >= 0.99 && Math.abs(bounceBeta) > 0.5) ? 4 : 10;
+
+      for (let bIdx = 0; bIdx < maxBounces; bIdx++) {
         if (vyPrime <= 0.08) break;
         const tBounce = (2 * vyPrime) / (g * cosB);
-        const steps = Math.max(25, Math.min(80, Math.round(tBounce * 40)));
+        const steps = Math.max(35, Math.min(90, Math.round(tBounce * 45)));
+        const segPts = [];
 
         for (let i = 0; i <= steps; i++) {
           const tau = (tBounce * i) / steps;
           const xp = xPrime + vxPrime * tau + 0.5 * axPrime * tau * tau;
           const yp = Math.max(0, vyPrime * tau + 0.5 * ayPrime * tau * tau);
-          const vxp = vxPrime + axPrime * tau, vyp = vyPrime + ayPrime * tau;
-          const x = xp * cosB - yp * sinB, y = xp * sinB + yp * cosB;
-          const vx = vxp * cosB - vyp * sinB, vy = vxp * sinB + vyp * cosB;
-          points.push({ t: totalTime + tau, x, y, vx, vy, ax: 0, ay: -g, loss: Math.max(0, e0 - (0.5 * (vx * vx + vy * vy) + g * y)) });
+          const vxp = vxPrime + axPrime * tau;
+          const vyp = vyPrime + ayPrime * tau;
+
+          const x = xp * cosB - yp * sinB;
+          const y = xp * sinB + yp * cosB;
+          const vx = vxp * cosB - vyp * sinB;
+          const vy = vxp * sinB + vyp * cosB;
+
+          const pt = {
+            t: totalTime + tau,
+            x, y, vx, vy,
+            ax: 0, ay: -g,
+            loss: Math.max(0, e0 - (0.5 * (vx * vx + vy * vy) + g * y)),
+            bounceIndex: bIdx + 1
+          };
+          points.push(pt);
+          segPts.push(pt);
         }
 
+        const startWorldX = xPrime * cosB;
+        const startWorldY = xPrime * sinB;
         const dxPrime = vxPrime * tBounce + 0.5 * axPrime * tBounce * tBounce;
-        bounceMetrics.push({ index: bIdx + 1, tBounce, dxPrime });
         xPrime += dxPrime;
+        const endWorldX = xPrime * cosB;
+        const endWorldY = xPrime * sinB;
+
+        bounceSegments.push({
+          index: bIdx + 1,
+          points: segPts,
+          startX: startWorldX,
+          startY: startWorldY,
+          endX: endWorldX,
+          endY: endWorldY,
+          dxPrime: Math.abs(dxPrime),
+          tBounce
+        });
+
+        bounceMetrics.push({ index: bIdx + 1, tBounce, dxPrime: Math.abs(dxPrime) });
         vxPrime += axPrime * tBounce;
         vyPrime *= restitution;
         totalTime += tBounce;
       }
 
-      if (points.length === 0) points.push({ t: 0, x: 0, y: 0, vx: v0 * Math.cos(th), vy: v0 * Math.sin(th), ax: 0, ay: -g, loss: 0 });
+      if (points.length === 0) {
+        points.push({ t: 0, x: 0, y: 0, vx: v0 * Math.cos(th), vy: v0 * Math.sin(th), ax: 0, ay: -g, loss: 0 });
+      }
+
       const v0x = v0 * Math.cos(th), v0y = v0 * Math.sin(th);
       const t1 = (2 * v0y) / g, x1 = v0x * t1;
+      const isInclinedElastic = Math.abs(bounceBeta) > 0.5 && restitution >= 0.99;
 
       return {
-        points, tMax: Math.max(0.2, totalTime), bounceMetrics,
+        points,
+        bounceSegments,
+        tMax: Math.max(0.2, totalTime),
+        bounceMetrics,
         metrics: {
           t1, x1,
-          theoreticalTotalTime: restitution < 0.999 ? t1 / (1 - restitution) : Infinity,
-          theoreticalTotalDist: restitution < 0.999 ? x1 / (1 - restitution) : Infinity,
-          simulatedDist: xPrime, simulatedTime: totalTime, bounceCount: bounceMetrics.length
+          isInclinedElastic,
+          theoreticalTotalTime: (!isInclinedElastic && restitution < 0.999) ? t1 / (1 - restitution) : Infinity,
+          theoreticalTotalDist: (!isInclinedElastic && restitution < 0.999) ? x1 / (1 - restitution) : Infinity,
+          simulatedDist: Math.abs(xPrime),
+          simulatedTime: totalTime,
+          bounceCount: bounceMetrics.length,
+          xPrime1: bounceMetrics[0]?.dxPrime || 0,
+          xPrime2: bounceMetrics[1]?.dxPrime || 0,
+          xPrime3: bounceMetrics[2]?.dxPrime || 0
         }
       };
     }
@@ -971,16 +1030,96 @@
       } else if (state.mode === 'drag' && state.simData) {
         drawTrajectoryPolyline(state.simData.ideal.points, tf, 'rgba(148, 163, 184, 0.55)', 1.8, [5, 5]);
         drawTrajectoryPolyline(state.simData.linear.points, tf, '#f59e0b', 2.2, []);
-      } else if (state.mode === 'bounce') {
+      } else if (state.mode === 'bounce' && state.simData) {
         const bt = state.bounceBeta * DEG2RAD;
-        ctx.save(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(tf.toScreenX(-20), tf.toScreenY(-20 * Math.tan(bt))); ctx.lineTo(tf.toScreenX(500), tf.toScreenY(500 * Math.tan(bt))); ctx.stroke();
+        const xLeft = -30, xRight = 600;
+        const yLeft = xLeft * Math.tan(bt), yRight = xRight * Math.tan(bt);
+
+        // Eğik zemin dolgusu ve çizgisi
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tf.toScreenX(xLeft), tf.toScreenY(yLeft));
+        ctx.lineTo(tf.toScreenX(xRight), tf.toScreenY(yRight));
+        ctx.lineTo(tf.toScreenX(xRight), canvasHeight + 200);
+        ctx.lineTo(tf.toScreenX(xLeft), canvasHeight + 200);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fill();
+
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(tf.toScreenX(xLeft), tf.toScreenY(yLeft));
+        ctx.lineTo(tf.toScreenX(xRight), tf.toScreenY(yRight));
+        ctx.stroke();
+
+        // Başlangıçta düzleme dik atış (90°) göstergesi
+        const relDeg = Math.abs(state.theta - state.bounceBeta);
+        if (Math.abs(relDeg - 90) < 1.5) {
+          const ox = tf.toScreenX(0), oy = tf.toScreenY(0);
+          const ux = Math.cos(bt), uy = -Math.sin(bt);
+          const nx = Math.sin(bt), ny = Math.cos(bt);
+          const s = 14;
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ox + ux * s, oy + uy * s);
+          ctx.lineTo(ox + (ux - nx) * s, oy + (uy - ny) * s);
+          ctx.lineTo(ox - nx * s, oy - ny * s);
+          ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.fillText('90° (Dik)', ox + 16, oy - 16);
+        }
+
+        // Her sekme yayını ayrı renkte ve düzlem boyu ölçü çizgileriyle çiz
+        const segColors = ['#38bdf8', '#f59e0b', '#a855f7', '#10b981', '#f43f5e'];
+        (state.simData.bounceSegments || []).forEach((seg, idx) => {
+          const col = segColors[idx % segColors.length];
+          drawTrajectoryPolyline(seg.points, tf, col, 3.0, []);
+
+          // Çarpma noktası işareti
+          const ex = tf.toScreenX(seg.endX);
+          const ey = tf.toScreenY(seg.endY);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Düzlem altına paralel ölçü çizgisi ve x'_n etiketi (ilk 4 sekme)
+          if (idx < 4) {
+            const sx = tf.toScreenX(seg.startX);
+            const sy = tf.toScreenY(seg.startY);
+            const perpX = -Math.sin(bt) * 22;
+            const perpY = -Math.cos(bt) * 22;
+
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy); ctx.lineTo(sx - perpX, sy - perpY);
+            ctx.moveTo(ex, ey); ctx.lineTo(ex - perpX, ey - perpY);
+            ctx.moveTo(sx - perpX * 0.85, sy - perpY * 0.85);
+            ctx.lineTo(ex - perpX * 0.85, ey - perpY * 0.85);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const midX = (sx + ex) / 2 - perpX * 1.45;
+            const midY = (sy + ey) / 2 - perpY * 1.45;
+            ctx.fillStyle = col;
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            const ratioTxt = state.simData.metrics.isInclinedElastic ? ` (${2 * idx + 1}x'₁)` : '';
+            ctx.fillText(`x'${idx + 1}=${seg.dxPrime.toFixed(1)}m${ratioTxt}`, midX - 28, midY + 4);
+          }
+        });
         ctx.restore();
       }
 
       if (state.simData && state.simData.points) {
         const mainColor = state.mode === 'drag' ? '#f43f5e' : '#38bdf8';
-        drawTrajectoryPolyline(state.simData.points, tf, mainColor, 2.8, []);
+        if (state.mode !== 'bounce') {
+          drawTrajectoryPolyline(state.simData.points, tf, mainColor, 2.8, []);
+        }
 
         if (state.showStrobe) {
           ctx.save(); ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
@@ -1108,18 +1247,30 @@
           <div class="flex justify-between"><span>Düşüş Açısı ($\theta_{\text{iniş}} > \theta_0$):</span><strong class="font-mono">${m.quadImpactAngle.toFixed(1)}°</strong></div>
         `;
       } else if (state.mode === 'bounce') {
-        const totD = isFinite(m.theoreticalTotalDist) ? `${m.theoreticalTotalDist.toFixed(2)} m` : '∞';
-        const totT = isFinite(m.theoreticalTotalTime) ? `${m.theoreticalTotalTime.toFixed(2)} s` : '∞';
-        box.innerHTML = String.raw`
-          <div class="font-semibold text-emerald-400 mb-1">Geometrik Seri &amp; Sekme Analizi:</div>
-          <div class="flex justify-between"><span>İlk Sekme Menzili ($x_1$):</span><strong class="font-mono">${m.x1.toFixed(2)} m</strong></div>
-          <div class="flex justify-between"><span>Teorik Toplam Yol ($\beta=0$):</span><strong class="font-mono text-sky-400">${totD}</strong></div>
-          <div class="flex justify-between"><span>Teorik Toplam Süre ($\beta=0$):</span><strong class="font-mono">${totT}</strong></div>
-          <div class="flex justify-between"><span>Simüle Edilen Yol (${m.bounceCount} sekme):</span><strong class="font-mono">${m.simulatedDist.toFixed(2)} m</strong></div>
-        `;
+        if (m.isInclinedElastic) {
+          const ratio = m.xPrime1 > 0 ? (m.xPrime3 / m.xPrime1).toFixed(2) : '5.00';
+          box.innerHTML = String.raw`
+            <div class="font-semibold text-emerald-400 mb-1">Eğik Düzlemde Tam Esnek Sekme ($e=1$):</div>
+            <div class="flex justify-between"><span>1. Sekme Mesafesi ($x'_1$):</span><strong class="font-mono text-sky-400">${m.xPrime1.toFixed(2)} m</strong></div>
+            <div class="flex justify-between"><span>2. Sekme Mesafesi ($x'_2 = 3x'_1$):</span><strong class="font-mono text-amber-400">${m.xPrime2.toFixed(2)} m</strong></div>
+            <div class="flex justify-between"><span>3. Sekme Mesafesi ($x'_3 = 5x'_1$):</span><strong class="font-mono text-violet-400">${m.xPrime3.toFixed(2)} m</strong></div>
+            <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700"><span>Ardışık Menzil Oranı ($x'_3 / x'_1$):</span><strong class="font-mono text-emerald-400">${ratio}</strong></div>
+          `;
+        } else {
+          const totD = isFinite(m.theoreticalTotalDist) ? `${m.theoreticalTotalDist.toFixed(2)} m` : '∞';
+          const totT = isFinite(m.theoreticalTotalTime) ? `${m.theoreticalTotalTime.toFixed(2)} s` : '∞';
+          box.innerHTML = String.raw`
+            <div class="font-semibold text-emerald-400 mb-1">Geometrik Seri &amp; Sekme Analizi:</div>
+            <div class="flex justify-between"><span>İlk Sekme Menzili ($x_1$):</span><strong class="font-mono">${m.x1.toFixed(2)} m</strong></div>
+            <div class="flex justify-between"><span>Teorik Toplam Yol ($\beta=0$):</span><strong class="font-mono text-sky-400">${totD}</strong></div>
+            <div class="flex justify-between"><span>Teorik Toplam Süre ($\beta=0$):</span><strong class="font-mono">${totT}</strong></div>
+            <div class="flex justify-between"><span>Simüle Edilen Yol (${m.bounceCount} sekme):</span><strong class="font-mono">${m.simulatedDist.toFixed(2)} m</strong></div>
+          `;
+        }
       }
       renderMath(box);
     }
+
     // --------------------------------------------------------------------------
     // 5. TEORİK TÜRETMELER & EĞİK ATIŞ SORU ATÖLYESİ
     // --------------------------------------------------------------------------
@@ -1186,35 +1337,35 @@
         id: 1, badge: 'TÜBİTAK 1. Aşama', difficulty: 'Orta', diffColor: 'sky',
         title: 'Eğik Düzlemde Dik Çarpma ve Maksimum Menzil', mode: 'inclined',
         preset: { v0: 40, theta: 70.9, beta: 30, g: 10 },
-        question: 'Eğim açısı $\\beta = 30^\\circ$ olan bir eğik düzlemin tabanından $v_0 = 40\\,\\text{m/s}$ ilk hızla yukarı doğru eğik atılan bir cisim, eğik düzleme <strong>dik</strong> olarak çarpmaktadır ($g = 10\\,\\text{m/s}^2$). Buna göre cismin yatayla yaptığı atış açısı $\\theta$ kaç derecedir ve eğik düzlem boyunca aldığı yol kaç metredir?',
-        hint: 'Döndürülmüş koordinat sisteminde ($x\', y\'$) eğik düzleme dik çarpma koşulu, çarpma anında düzleme paralel hız bileşeninin sıfır olmasıdır: $v_{x\'}(T) = v_0 \\cos(\\theta - \\beta) - (g \\sin\\beta) T = 0$.',
-        solution: `<p>Eğik düzleme paralel ve dik eksenlerde hareket denklemlerini yazalım ($\\alpha = \\theta - \\beta$ bağıl atış açısı olsun):</p>$$T = \\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}$$<p>Dik çarpma anında $v_{x'}(T) = 0$ olmalıdır:</p>$$v_0 \\cos\\alpha - g \\sin\\beta \\left(\\frac{2 v_0 \\sin\\alpha}{g \\cos\\beta}\\right) = 0 \\implies \\cot\\alpha = 2 \\tan\\beta$$<p>$\\beta = 30^\\circ$ için $\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}$ olduğundan $\\tan\\alpha = \\frac{\\sqrt{3}}{2} \\implies \\alpha \\approx 40.89^\\circ$ ve yatayla yapılan açı $\\theta = 30^\\circ + 40.89^\\circ = \\mathbf{70.89^\\circ}$ bulunur. Eğik düzlem menzili ise $R_{\\text{eğik}} \\approx \\mathbf{121.2\\,\\text{m}}$ olur.</p>`
+        question: String.raw`Eğim açısı $\beta = 30^\circ$ olan bir eğik düzlemin tabanından $v_0 = 40\,\text{m/s}$ ilk hızla yukarı doğru eğik atılan bir cisim, eğik düzleme <strong>dik</strong> olarak çarpmaktadır ($g = 10\,\text{m/s}^2$). Buna göre cismin yatayla yaptığı atış açısı $\theta$ kaç derecedir ve eğik düzlem boyunca aldığı yol kaç metredir?`,
+        hint: String.raw`Döndürülmüş koordinat sisteminde ($x', y'$) eğik düzleme dik çarpma koşulu, çarpma anında düzleme paralel hız bileşeninin sıfır olmasıdır: $v_{x'}(T) = v_0 \cos(\theta - \beta) - (g \sin\beta) T = 0$.`,
+        solution: String.raw`<p>Eğik düzleme paralel ve dik eksenlerde hareket denklemlerini yazalım ($\alpha = \theta - \beta$ bağıl atış açısı olsun):</p>$$T = \frac{2 v_0 \sin\alpha}{g \cos\beta}$$<p>Dik çarpma anında $v_{x'}(T) = 0$ olmalıdır:</p>$$v_0 \cos\alpha - g \sin\beta \left(\frac{2 v_0 \sin\alpha}{g \cos\beta}\right) = 0 \implies \cot\alpha = 2 \tan\beta$$<p>$\beta = 30^\circ$ için $\tan 30^\circ = \frac{1}{\sqrt{3}}$ olduğundan $\tan\alpha = \frac{\sqrt{3}}{2} \implies \alpha \approx 40.89^\circ$ ve yatayla yapılan açı $\theta = 30^\circ + 40.89^\circ = \mathbf{70.89^\circ}$ bulunur. Eğik düzlem menzili ise $R_{\text{eğik}} \approx \mathbf{121.2\,\text{m}}$ olur.</p>`
       },
       {
         id: 2, badge: 'IPhO Klasik', difficulty: 'Orta-İleri', diffColor: 'amber',
         title: 'Güvenlik Parabolü ve Yörünge Kesişimi', mode: 'envelope',
         preset: { v0: 30, theta: 45, targetX: 60, targetY: 20, g: 10 },
-        question: 'Orijinden $v_0 = 30\\,\\text{m/s}$ hızla fırlatılan bir merminin $(x_T, y_T) = (60\\,\\text{m}, 20\\,\\text{m})$ koordinatındaki bir insansız hava aracını vurması istenmektedir ($g = 10\\,\\text{m/s}^2$). Bu hedefe ulaşabilen iki farklı atış açısının ($\\theta_1$ ve $\\theta_2$) toplamı $\\theta_1 + \\theta_2$ kaç derecedir?',
-        hint: 'Kuadratik denklemde kökler toplamını ($u_1 + u_2 = \\tan\\theta_1 + \\tan\\theta_2$) ve kökler çarpımını ($u_1 u_2 = \\tan\\theta_1 \\tan\\theta_2$) kullanarak $\\tan(\\theta_1 + \\theta_2)$ ifadesini hesaplayın.',
-        solution: `<p>$u = \\tan\\theta$ için yörünge denklemi:</p>$$\\left(\\frac{g x_T^2}{2 v_0^2}\\right) u^2 - x_T u + \\left(y_T + \\frac{g x_T^2}{2 v_0^2}\\right) = 0$$<p>Vieta formüllerinden kökler toplamı ve çarpımı:</p>$$u_1 + u_2 = \\frac{2 v_0^2}{g x_T}, \\qquad u_1 u_2 = 1 + \\frac{2 v_0^2 y_T}{g x_T^2}$$<p>Toplam formülünden $\\tan(\\theta_1 + \\theta_2) = \\frac{u_1 + u_2}{1 - u_1 u_2} = -\\frac{x_T}{y_T} = -\\frac{60}{20} = -3$ elde edilir. Buradan $\\theta_1 + \\theta_2 = 180^\\circ - \\arctan(3) \\approx \\mathbf{108.43^\\circ}$ bulunur.</p>`
+        question: String.raw`Orijinden $v_0 = 30\,\text{m/s}$ hızla fırlatılan bir merminin $(x_T, y_T) = (60\,\text{m}, 20\,\text{m})$ koordinatındaki bir insansız hava aracını vurması istenmektedir ($g = 10\,\text{m/s}^2$). Bu hedefe ulaşabilen iki farklı atış açısının ($\theta_1$ ve $\theta_2$) toplamı $\theta_1 + \theta_2$ kaç derecedir?`,
+        hint: String.raw`Kuadratik denklemde kökler toplamını ($u_1 + u_2 = \tan\theta_1 + \tan\theta_2$) ve kökler çarpımını ($u_1 u_2 = \tan\theta_1 \tan\theta_2$) kullanarak $\tan(\theta_1 + \theta_2)$ ifadesini hesaplayın.`,
+        solution: String.raw`<p>$u = \tan\theta$ için yörünge denklemi:</p>$$\left(\frac{g x_T^2}{2 v_0^2}\right) u^2 - x_T u + \left(y_T + \frac{g x_T^2}{2 v_0^2}\right) = 0$$<p>Vieta formüllerinden kökler toplamı ve çarpımı:</p>$$u_1 + u_2 = \frac{2 v_0^2}{g x_T}, \qquad u_1 u_2 = 1 + \frac{2 v_0^2 y_T}{g x_T^2}$$<p>Toplam formülünden $\tan(\theta_1 + \theta_2) = \frac{u_1 + u_2}{1 - u_1 u_2} = -\frac{x_T}{y_T} = -\frac{60}{20} = -3$ elde edilir. Buradan $\theta_1 + \theta_2 = 180^\circ - \arctan(3) \approx \mathbf{108.43^\circ}$ bulunur.</p>`
       },
       {
         id: 3, badge: 'TÜBİTAK 2. Aşama', difficulty: 'Orta', diffColor: 'sky',
         title: 'Eğrilik Yarıçapı ve Normal İvme Oranı', mode: 'inclined',
         preset: { v0: 50, theta: 60, beta: 0, g: 10 },
-        question: 'Yatay düzlemden $\\theta = 60^\\circ$ açıyla atılan bir cismin fırlatıldığı andaki yörünge eğrilik yarıçapı $R_0$ ile yörüngenin en tepe noktasındaki eğrilik yarıçapı $R_{\\text{tepe}}$ arasındaki oran $R_0 / R_{\\text{tepe}}$ nedir?',
-        hint: 'Eğrilik yarıçapı $R = v^2 / a_n$ formülüyle verilir. Atış anında merkezcil ivme $a_{n,0} = g\\cos\\theta$, tepe noktasında ise $a_{n,\\text{tepe}} = g$ değerine eşittir.',
-        solution: `<p>Atış anında hız $v_0$, merkezcil ivme $a_{n,0} = g \\cos 60^\\circ$ olduğundan:</p>$$R_0 = \\frac{v_0^2}{g \\cos 60^\\circ}$$<p>Tepe noktasında hız yalnızca yatay bileşenden oluşur ($v_{\\text{tepe}} = v_0 \\cos 60^\\circ$) ve yerçekimi tamamen yörüngeye diktir ($a_{n,\\text{tepe}} = g$):</p>$$R_{\\text{tepe}} = \\frac{(v_0 \\cos 60^\\circ)^2}{g} = \\frac{v_0^2 \\cos^2 60^\\circ}{g}$$<p>İki ifade oranlanırsa: $\\frac{R_0}{R_{\\text{tepe}}} = \\frac{1}{\\cos^3 60^\\circ} = \\frac{1}{(1/2)^3} = \\mathbf{8}$ bulunur.</p>`
+        question: String.raw`Yatay düzlemden $\theta = 60^\circ$ açıyla atılan bir cismin fırlatıldığı andaki yörünge eğrilik yarıçapı $R_0$ ile yörüngenin en tepe noktasındaki eğrilik yarıçapı $R_{\text{tepe}}$ arasındaki oran $R_0 / R_{\text{tepe}}$ nedir?`,
+        hint: String.raw`Eğrilik yarıçapı $R = v^2 / a_n$ formülüyle verilir. Atış anında merkezcil ivme $a_{n,0} = g\cos\theta$, tepe noktasında ise $a_{n,\text{tepe}} = g$ değerine eşittir.`,
+        solution: String.raw`<p>Atış anında hız $v_0$, merkezcil ivme $a_{n,0} = g \cos 60^\circ$ olduğundan:</p>$$R_0 = \frac{v_0^2}{g \cos 60^\circ}$$<p>Tepe noktasında hız yalnızca yatay bileşenden oluşur ($v_{\text{tepe}} = v_0 \cos 60^\circ$) ve yerçekimi tamamen yörüngeye diktir ($a_{n,\text{tepe}} = g$):</p>$$R_{\text{tepe}} = \frac{(v_0 \cos 60^\circ)^2}{g} = \frac{v_0^2 \cos^2 60^\circ}{g}$$<p>İki ifade oranlanırsa: $\frac{R_0}{R_{\text{tepe}}} = \frac{1}{\cos^3 60^\circ} = \frac{1}{(1/2)^3} = \mathbf{8}$ bulunur.</p>`
       },
       {
         id: 4, badge: 'TÜBİTAK 1. Aşama', difficulty: 'Orta', diffColor: 'sky',
         title: 'Esnek Olmayan Sekme ve Sonsuz Yol', mode: 'bounce',
         preset: { v0: 25, theta: 53.13, restitution: 0.6, bounceBeta: 0, g: 10 },
-        question: 'Yatay zeminden $v_0 = 25\\,\\text{m/s}$ hız ve $\\sin\\theta = 0.8$ ($\\theta \\approx 53.13^\\circ$) açıyla fırlatılan elastik bir top, zeminle çarpışma katsayısı $e = 0.6$ olacak şekilde ardışık sekmeler yapmaktadır ($g = 10\\,\\text{m/s}^2$). Top tamamen durana kadar yatayda toplam kaç metre yol alır?',
-        hint: 'İlk sekme menzili $x_1 = \\frac{2 v_{0x} v_{0y}}{g}$ değerini hesaplayın ve sonsuz geometrik seri toplamı $X_{\\text{toplam}} = \\frac{x_1}{1 - e}$ bağıntısını uygulayın.',
-        solution: `<p>Başlangıç hız bileşenleri: $v_{0x} = 25 \\times 0.6 = 15\\,\\text{m/s}$ ve $v_{0y} = 25 \\times 0.8 = 20\\,\\text{m/s}$.</p><p>İlk sekmenin uçuş süresi ve yatay menzili:</p>$$t_1 = \\frac{2 v_{0y}}{g} = \\frac{2 \\times 20}{10} = 4\\,\\text{s}, \\qquad x_1 = v_{0x} t_1 = 15 \\times 4 = 60\\,\\text{m}$$<p>Her sekmede yatay menzil $e = 0.6$ oranında azaldığından toplam yatay yol:</p>$$X_{\\text{toplam}} = \\frac{x_1}{1 - e} = \\frac{60}{1 - 0.6} = \\mathbf{150\\,\\text{m}}$$`
+        question: String.raw`Yatay zeminden $v_0 = 25\,\text{m/s}$ hız ve $\sin\theta = 0.8$ ($\theta \approx 53.13^\circ$) açıyla fırlatılan elastik bir top, zeminle çarpışma katsayısı $e = 0.6$ olacak şekilde ardışık sekmeler yapmaktadır ($g = 10\,\text{m/s}^2$). Top tamamen durana kadar yatayda toplam kaç metre yol alır?`,
+        hint: String.raw`İlk sekme menzili $x_1 = \frac{2 v_{0x} v_{0y}}{g}$ değerini hesaplayın ve sonsuz geometrik seri toplamı $X_{\text{toplam}} = \frac{x_1}{1 - e}$ bağıntısını uygulayın.`,
+        solution: String.raw`<p>Başlangıç hız bileşenleri: $v_{0x} = 25 \times 0.6 = 15\,\text{m/s}$ ve $v_{0y} = 25 \times 0.8 = 20\,\text{m/s}$.</p><p>İlk sekmenin uçuş süresi ve yatay menzili:</p>$$t_1 = \frac{2 v_{0y}}{g} = \frac{2 \times 20}{10} = 4\,\text{s}, \qquad x_1 = v_{0x} t_1 = 15 \times 4 = 60\,\text{m}$$<p>Her sekmede yatay menzil $e = 0.6$ oranında azaldığından toplam yatay yol:</p>$$X_{\text{toplam}} = \frac{x_1}{1 - e} = \frac{60}{1 - 0.6} = \mathbf{150\,\text{m}}$$`
       },
-     {
+      {
         id: 5, badge: 'TÜBİTAK 2. Aşama', difficulty: 'İleri', diffColor: 'rose',
         title: 'Eğik Düzlemde Maksimum Menzil ve Hız Vektörleri Ortogonalliği', mode: 'inclined',
         preset: { v0: 36, theta: 60, beta: 30, g: 10 },
@@ -1226,25 +1377,25 @@
         id: 6, badge: 'IPhO Teorik', difficulty: 'İleri', diffColor: 'rose',
         title: 'Yüksek Bir Duvarın Üzerinden Minimum Hızla Atlama', mode: 'envelope',
         preset: { v0: 25, theta: 58.28, targetX: 40, targetY: 11.25, g: 10 },
-        question: 'Yatay düzlemde orijinden $x_T = 40\\,\\text{m}$ uzaklıkta ve yüksekliği $y_T = 11.25\\,\\text{m}$ olan ince bir duvarın üzerinden bir topu geçirebilmek için gereken <strong>minimum</strong> ilk hız $v_{0,\\min}$ kaç $\\text{m/s}$\'dir ($g = 10\\,\\text{m/s}^2$)?',
-        hint: 'Maksimum menzil koşulunda ($\\theta_{\\text{opt}} = 45^\\circ + \\beta/2$) ilk hız vektörü $\\vec{v}_0$ ile son hız vektörü $\\vec{v}_{\\text{son}}$ birbirine diktir ($\\vec{v}_0 \\perp \\vec{v}_{\\text{son}}$).',
-        solution: `<p>Minimum hız sınırında $(x_T, y_T)$ noktası zarf eğrisinin üzerinde bulunur:</p>$$\\frac{v_{0,\\min}^2}{g} = y_T + \\sqrt{x_T^2 + y_T^2}$$<p>Verilen değerler yerine konursa ($\\sqrt{40^2 + 11.25^2} = 41.55\\,\\text{m}$):</p>$$v_{0,\\min} = \\sqrt{10 \\times (11.25 + 41.55)} = \\sqrt{528} \\approx \\mathbf{22.98\\,\\text{m/s}}$$`
+        question: String.raw`Yatay düzlemde orijinden $x_T = 40\,\text{m}$ uzaklıkta ve yüksekliği $y_T = 11.25\,\text{m}$ olan ince bir duvarın üzerinden bir topu geçirebilmek için gereken <strong>minimum</strong> ilk hız $v_{0,\min}$ kaç $\text{m/s}$'dir ($g = 10\,\text{m/s}^2$)?`,
+        hint: String.raw`Duvarın tepe noktası $(x_T, y_T)$, minimum $v_0$ hızı için tam olarak <strong>Güvenlik Parabolü</strong> üzerinde yer almalıdır: $y_T = \frac{v_{0,\min}^2}{2g} - \frac{g x_T^2}{2 v_{0,\min}^2}$.`,
+        solution: String.raw`<p>Minimum hız sınırında $(x_T, y_T)$ noktası zarf eğrisinin üzerinde bulunur:</p>$$\frac{v_{0,\min}^2}{g} = y_T + \sqrt{x_T^2 + y_T^2}$$<p>Verilen değerler yerine konursa ($\sqrt{40^2 + 11.25^2} = 41.55\,\text{m}$):</p>$$v_{0,\min} = \sqrt{10 \times (11.25 + 41.55)} = \sqrt{528} \approx \mathbf{22.98\,\text{m/s}}$$`
       },
       {
         id: 7, badge: 'EuPhO Analitik', difficulty: 'Çok İleri', diffColor: 'violet',
         title: 'Doğrusal Hava Direncinde Asimptotik Yatay Limit', mode: 'drag',
         preset: { v0: 40, theta: 60, mass: 2.0, b: 1.0, c: 0.001, g: 10 },
-        question: 'Kütlesi $m = 2\\,\\text{kg}$ olan bir cisim, doğrusal hava direnci $\\vec{F}_d = -b\\vec{v}$ ($b = 1\\,\\text{kg/s}$) etkisinde $v_0 = 40\\,\\text{m/s}$ hız ve $\\theta = 60^\\circ$ açıyla fırlatılıyor. Çok yüksek bir uçurumun kenarından atıldığı varsayılırsa ($t \\to \\infty$), cismin yatayda alabileceği <strong>asimptotik maksimum mesafe</strong> $x_\\infty$ kaç metredir?',
-        hint: 'Yatay hareket denklemi $m \\frac{dv_x}{dt} = -b v_x$ integrali alındığında $v_x(t) = v_{0x} e^{-(b/m)t}$ bulunur. Konum için $x(t) = \\int_0^t v_x(\\tau)\\,d\\tau$ integralinde $t \\to \\infty$ limitini alın.',
-        solution: `<p>Yatay eksende Newton'un ikinci yasası:</p>$$m \\frac{dv_x}{dt} = -b v_x \\implies v_x(t) = (v_0 \\cos\\theta) e^{-(b/m)t}$$<p>$t \\to \\infty$ limitinde yatay yer değiştirme:</p>$$x_\\infty = \\frac{m v_0 \\cos\\theta}{b} = \\frac{2 \\times 40 \\times \\cos 60^\\circ}{1} = \\mathbf{40\\,\\text{m}}$$`
+        question: String.raw`Kütlesi $m = 2\,\text{kg}$ olan bir cisim, doğrusal hava direnci $\vec{F}_d = -b\vec{v}$ ($b = 1\,\text{kg/s}$) etkisinde $v_0 = 40\,\text{m/s}$ hız ve $\theta = 60^\circ$ açıyla fırlatılıyor. Çok yüksek bir uçurumun kenarından atıldığı varsayılırsa ($t \to \infty$), cismin yatayda alabileceği <strong>asimptotik maksimum mesafe</strong> $x_\infty$ kaç metredir?`,
+        hint: String.raw`Yatay hareket denklemi $m \frac{dv_x}{dt} = -b v_x$ integrali alındığında $v_x(t) = v_{0x} e^{-(b/m)t}$ bulunur. Konum için $x(t) = \int_0^t v_x(\tau)\,d\tau$ integralinde $t \to \infty$ limitini alın.`,
+        solution: String.raw`<p>Yatay eksende Newton'un ikinci yasası:</p>$$m \frac{dv_x}{dt} = -b v_x \implies v_x(t) = (v_0 \cos\theta) e^{-(b/m)t}$$<p>$t \to \infty$ limitinde yatay yer değiştirme:</p>$$x_\infty = \frac{m v_0 \cos\theta}{b} = \frac{2 \times 40 \times \cos 60^\circ}{1} = \mathbf{40\,\text{m}}$$`
       },
       {
         id: 8, badge: 'IPhO Seçme', difficulty: 'Çok İleri', diffColor: 'violet',
         title: 'Eğik Düzlemde Tam Esnek Sekmeler ve Ardışık Menzil Oranı', mode: 'bounce',
-        preset: { v0: 20, theta: 60, restitution: 1.0, bounceBeta: 30, g: 10 },
-        question: 'Eğim açısı $\\beta = 30^\\circ$ olan sürtünmesiz bir eğik düzlemin tepe noktasından, düzleme <strong>dik</strong> olarak ($\\theta = 90^\\circ - \\beta = 60^\\circ$) $v_0 = 20\\,\\text{m/s}$ hızla fırlatılan bir top düzlemle tam esnek ($e = 1$) çarpışmalar yaparak aşağı doğru sekmektedir. Topun 1. sekme mesafesi $x\'_1$ ile 3. sekme mesafesi $x\'_3$ arasındaki oran $x\'_3 / x\'_1$ kaçtır?',
-        hint: 'Döndürülmüş eksenlerde ($x\', y\'$) ilk atış düzleme dik olduğundan $v_{0x\'} = 0$ ve uçuş süresi her sekmede aynıdır ($T = \\frac{2 v_0}{g \\cos\\beta}$).',
-        solution: `<p>Tam esnek çarpışmada ($e = 1$) düzleme dik hız bileşeni her sekmede korunur, bu nedenle her sekmenin uçuş süresi eşittir. $n$. sekmede alınan eğik düzlem mesafesi:</p>$$x'_n = (2n - 1) \\left(\\frac{1}{2} g \\sin\\beta \\, T^2\\right)$$<p>Buradan Galileo tek sayılar kuralı gereği $\\frac{x'_3}{x'_1} = 2(3) - 1 = \\mathbf{5}$ bulunur.</p>`
+        preset: { v0: 20, theta: 60, restitution: 1.0, bounceBeta: -30, g: 10 },
+        question: String.raw`Eğim açısı $\beta = 30^\circ$ olan sürtünmesiz bir eğik düzlemin tepe noktasından, düzleme <strong>dik</strong> olarak ($\theta = 90^\circ - \beta = 60^\circ$) $v_0 = 20\,\text{m/s}$ hızla fırlatılan bir top düzlemle tam esnek ($e = 1$) çarpışmalar yaparak aşağı doğru sekmektedir. Topun 1. sekme mesafesi $x'_1$ ile 3. sekme mesafesi $x'_3$ arasındaki oran $x'_3 / x'_1$ kaçtır?`,
+        hint: String.raw`Döndürülmüş eksenlerde ($x', y'$) ilk atış düzleme dik olduğundan $v_{0x'} = 0$ ve uçuş süresi her sekmede aynıdır ($T = \frac{2 v_0}{g \cos\beta}$).`,
+        solution: String.raw`<p>Tam esnek çarpışmada ($e = 1$) düzleme dik hız bileşeni her sekmede korunur, bu nedenle her sekmenin uçuş süresi eşittir. $n$. sekmede alınan eğik düzlem mesafesi:</p>$$x'_n = (2n - 1) \left(\frac{1}{2} g \sin\beta \, T^2\right)$$<p>Buradan Galileo tek sayılar kuralı gereği $\frac{x'_3}{x'_1} = 2(3) - 1 = \mathbf{5}$ bulunur.</p>`
       }
     ];
 
@@ -1789,7 +1940,6 @@
             <h4 class="text-base font-bold text-slate-800 dark:text-slate-100">${q.title}</h4>
           </div>
 
-          <!-- Soru Metni + Teknik Fizik Diyagramı -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
             <div class="${svgMarkup ? 'md:col-span-8' : 'md:col-span-12'}">
               <p class="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">${q.stem}</p>
