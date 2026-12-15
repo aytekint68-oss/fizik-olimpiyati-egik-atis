@@ -1077,12 +1077,12 @@
     function updateSummaryBox() {
       const box = document.getElementById('mode-summary-box'), m = state.simData.metrics;
       if (state.mode === 'inclined') {
-        box.innerHTML = `
+        box.innerHTML = String.raw`
           <div class="font-semibold text-amber-500 mb-1">Eğik Düzlem Analitik Sonuçları:</div>
-          <div class="flex justify-between"><span>Eğik Düzlem Menzili ($R_{eğik}$):</span><strong class="font-mono">${m.rangeIncline.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Eğik Düzlem Menzili ($R_{\text{eğik}}$):</span><strong class="font-mono">${m.rangeIncline.toFixed(2)} m</strong></div>
           <div class="flex justify-between"><span>Uçuş Süresi ($T$):</span><strong class="font-mono">${m.T.toFixed(2)} s</strong></div>
           <div class="flex justify-between"><span>Optimal Açı ($45^\circ + \beta/2$):</span><strong class="font-mono text-sky-400">${m.optimalThetaDeg.toFixed(1)}°</strong></div>
-          <div class="flex justify-between"><span>Teorik Maks. Menzil ($R_{max}$):</span><strong class="font-mono">${m.maxRangePossible.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Teorik Maks. Menzil ($R_{\max}$):</span><strong class="font-mono">${m.maxRangePossible.toFixed(2)} m</strong></div>
           <div class="flex justify-between"><span>Düzleme Çarpma Açısı:</span><strong class="font-mono">${Math.abs(m.impactAnglePlane).toFixed(1)}°</strong></div>
         `;
       } else if (state.mode === 'envelope') {
@@ -1091,26 +1091,26 @@
           : m.targetAngles.length === 1
           ? `<span class="text-amber-400 font-mono font-semibold">1 Çözüm: ${m.targetAngles[0].toFixed(1)}°</span>`
           : `<span class="text-emerald-400 font-mono font-semibold">${m.targetAngles[0].toFixed(1)}° (Alt) / ${m.targetAngles[1].toFixed(1)}° (Üst)</span>`;
-        box.innerHTML = `
+        box.innerHTML = String.raw`
           <div class="font-semibold text-rose-400 mb-1">Güvenlik Parabolü &amp; Hedef Analizi:</div>
-          <div class="flex justify-between"><span>Zarf Tepe Yüksekliği ($y_{max}$):</span><strong class="font-mono">${m.yVertex.toFixed(2)} m</strong></div>
-          <div class="flex justify-between"><span>Zarf Yatay Menzili ($x_{max}$):</span><strong class="font-mono">${m.xMaxEnv.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Zarf Tepe Yüksekliği ($y_{\max}$):</span><strong class="font-mono">${m.yVertex.toFixed(2)} m</strong></div>
+          <div class="flex justify-between"><span>Zarf Yatay Menzili ($x_{\max}$):</span><strong class="font-mono">${m.xMaxEnv.toFixed(2)} m</strong></div>
           <div class="flex justify-between items-center pt-1 border-t border-slate-200 dark:border-slate-700"><span>Hedef Çözümleri:</span>${solText}</div>
         `;
       } else if (state.mode === 'drag') {
-        box.innerHTML = `
+        box.innerHTML = String.raw`
           <div class="font-semibold text-rose-400 mb-1">Karşılaştırmalı Menzil &amp; Terminal Hız (RK4):</div>
           <div class="flex justify-between"><span class="text-slate-400">İdeal Menzil (Sürtünmesiz):</span><strong class="font-mono">${m.idealRange.toFixed(2)} m</strong></div>
           <div class="flex justify-between"><span class="text-amber-400">Doğrusal Direnç Menzili:</span><strong class="font-mono">${m.linearRange.toFixed(2)} m</strong></div>
           <div class="flex justify-between"><span class="text-rose-400">Karesel Direnç Menzili:</span><strong class="font-mono">${m.quadRange.toFixed(2)} m</strong></div>
-          <div class="flex justify-between"><span>Terminal Hız ($v_{t, karesel}$):</span><strong class="font-mono text-sky-400">${m.vTermQuad.toFixed(2)} m/s</strong></div>
+          <div class="flex justify-between"><span>Terminal Hız ($v_{t,\text{karesel}}$):</span><strong class="font-mono text-sky-400">${m.vTermQuad.toFixed(2)} m/s</strong></div>
           <div class="flex justify-between"><span>Çıkış / İniş Süresi (Karesel):</span><strong class="font-mono">${m.quadTPeak.toFixed(2)}s / ${m.quadTDescent.toFixed(2)}s</strong></div>
-          <div class="flex justify-between"><span>Düşüş Açısı ($\theta_{iniş} > \theta_0$):</span><strong class="font-mono">${m.quadImpactAngle.toFixed(1)}°</strong></div>
+          <div class="flex justify-between"><span>Düşüş Açısı ($\theta_{\text{iniş}} > \theta_0$):</span><strong class="font-mono">${m.quadImpactAngle.toFixed(1)}°</strong></div>
         `;
       } else if (state.mode === 'bounce') {
         const totD = isFinite(m.theoreticalTotalDist) ? `${m.theoreticalTotalDist.toFixed(2)} m` : '∞';
         const totT = isFinite(m.theoreticalTotalTime) ? `${m.theoreticalTotalTime.toFixed(2)} s` : '∞';
-        box.innerHTML = `
+        box.innerHTML = String.raw`
           <div class="font-semibold text-emerald-400 mb-1">Geometrik Seri &amp; Sekme Analizi:</div>
           <div class="flex justify-between"><span>İlk Sekme Menzili ($x_1$):</span><strong class="font-mono">${m.x1.toFixed(2)} m</strong></div>
           <div class="flex justify-between"><span>Teorik Toplam Yol ($\beta=0$):</span><strong class="font-mono text-sky-400">${totD}</strong></div>
@@ -1120,7 +1120,6 @@
       }
       renderMath(box);
     }
-
     // --------------------------------------------------------------------------
     // 5. TEORİK TÜRETMELER & EĞİK ATIŞ SORU ATÖLYESİ
     // --------------------------------------------------------------------------
